@@ -17,7 +17,7 @@ service cloud.firestore {
 
     // Names and exchange rate. Everyone can change only their own name; admin changes everything.
     match /trip/settings {
-      allow read: if isMember();
+      allow read: if signedIn();
       allow create: if isAdmin();
       allow update: if isAdmin() || (isMember() && onlyChanges(['names'])
         && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me().pid]));
@@ -32,7 +32,12 @@ service cloud.firestore {
             && request.resource.data.invite is string
             && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.usedBy == uid
             && request.resource.data.pid == get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.pid
-            && request.resource.data.perms == get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.perms);
+            && request.resource.data.perms == get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.perms)
+        || (signedIn() && request.auth.uid == uid && request.resource.data.role == 'member'
+            && request.resource.data.group is string
+            && get(/databases/$(database)/documents/groupInvites/$(request.resource.data.group)).data.active == true
+            && request.resource.data.perms == get(/databases/$(database)/documents/groupInvites/$(request.resource.data.group)).data.perms
+            && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.pid)).data.uid == uid);
       allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && onlyChanges(['name', 'email', 'photo']));
       allow delete: if isAdmin();
     }
@@ -43,6 +48,20 @@ service cloud.firestore {
       allow list, create, delete: if isAdmin();
       allow update: if isAdmin() || (signedIn() && resource.data.usedBy == null
         && onlyChanges(['usedBy']) && request.resource.data.usedBy == request.auth.uid);
+    }
+
+    // One shared link for the whole group. Only the admin can create, turn off or list them.
+    match /groupInvites/{code} {
+      allow get: if signedIn();
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    // Which trip person each login has taken. A name can only be claimed once.
+    match /claims/{pid} {
+      allow read: if signedIn();
+      allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid
+        && getAfter(memberPath(request.auth.uid)).data.pid == pid);
+      allow delete: if isAdmin();
     }
 
     match /plan/{day} {
