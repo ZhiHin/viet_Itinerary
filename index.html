@@ -730,7 +730,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
  if(A){
   h+=`<div class="card"><h2>People in the trip</h2><p class="small muted" style="margin:-6px 0 0">These names show everywhere. Each person can also change their own.</p>${IDS.map((i,n)=>`<label for="pn-${i}">Person ${n+1}</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="pn-${i}" maxlength="20" value="${esc(nm(i))}" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" class="btn" data-prm="${i}" style="background:var(--bg);color:var(--bad);border:1px solid var(--line)">Remove</button></div>`).join("")}
    <label for="pnNew">Add a person</label><div class="join" style="margin-top:0"><input id="pnNew" maxlength="20" placeholder="Name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="addPerson">Add</button></div>
-   <button class="go" type="button" id="saveNames">Save names</button><button type="button" class="lnk bad" id="rmUnused" style="margin-top:10px">Remove everyone who hasn’t joined yet</button><p class="small muted" style="margin:4px 0 0">Friends add themselves when they open the group link.</p></div>`;
+   <button class="go" type="button" id="saveNames">Save names</button><p class="small muted" style="margin:10px 0 0">Friends add themselves when they open the group link.</p></div>`;
   {const g=GROUPS.find(x=>x.active);const link=g?location.origin+location.pathname+"?join="+g.id:"";
   h+=`<div class="card"><h2>Group invite link</h2><p class="small muted" style="margin:-6px 0 0">One link for everyone. Each friend opens it and types their name, and they’re added to the trip. One login per person.</p>
    ${g?`<p style="margin:12px 0 4px;overflow-wrap:anywhere"><b>${esc(link)}</b></p><div class="mrow"><button class="btn map" type="button" data-copy="${esc(link)}">Copy link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Join our Vietnam trip page, open this and pick your name: "+link)}" target="_blank" rel="noopener">Send on WhatsApp</a></div>
@@ -753,7 +753,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
   h+=`<div class="card"><h2>Plan history</h2><p class="small muted" style="margin:-6px 0 6px">Every change to the plan, newest first. Only you can see this.</p>${HIST.length?HIST.map(x=>{const dd=DEF_DAYS.find(z=>z.d===x.day);return `<div class="hist"><div><b>${esc(x.name||"Someone")}</b> ${esc(x.what)}</div><span>${esc(dd?dd.w+" "+dd.d+" Dec":x.day==="all"?"All days":"")} · ${esc(when(x.ts))}</span></div>`}).join(""):`<p class="small muted">No changes yet.</p>`}</div>`;
   if(REQS.length)h+=`<div class="card"><h2>Waiting for approval</h2>${REQS.map(r=>`<div class="mem">${avatar(r.photo,r.name)}<div><b>${esc(r.name||"Someone")}</b><div class="sub">${esc(r.email||"")}</div><div class="mrow"><select data-rpid="${esc(r.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("")}</select><button class="btn map" type="button" data-approve="${esc(r.id)}">Approve</button><button class="btn" type="button" data-reject="${esc(r.id)}">Dismiss</button></div></div></div>`).join("")}</div>`;
   h+=`<div class="card"><h2>Members and permissions</h2>${MEMBERS.map(x=>{const self=x.id===me.uid;return `<div class="mem">${avatar(x.photo,x.name)}<div><b>${esc(x.name||nm(x.pid))}${x.role==="admin"?'<span class="badge admin">Admin</span>':""}</b><div class="sub">${esc(x.email||"Invite code")} · is <b>${esc(nm(x.pid))}</b></div>
-   ${x.role==="admin"?`<div class="sub" style="margin-top:6px">Admins can do everything.</div>`:`<div class="mrow"><select data-mpid="${esc(x.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}" ${i===x.pid?"selected":""}>${esc(nm(i))}</option>`).join("")}</select></div>
+   ${x.role==="admin"?`<div class="perms">${PERMS.map(([k,l])=>`<button type="button" class="perm" aria-pressed="true" disabled style="opacity:1">${l}</button>`).join("")}</div><div class="sub" style="margin-top:6px">Admin: always has every permission, plus Settings, invites and plan history.</div>`:`<div class="mrow"><select data-mpid="${esc(x.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}" ${i===x.pid?"selected":""}>${esc(nm(i))}</option>`).join("")}</select></div>
    <div class="perms" data-mperms="${esc(x.id)}">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!(x.perms&&x.perms[k])}">${l}</button>`).join("")}</div>
    <div class="mrow"><button class="btn map" type="button" data-msave="${esc(x.id)}">Save</button>${self?"":`<button class="btn" type="button" data-mdelm="${esc(x.id)}">Remove</button>`}</div>`}</div></div>`}).join("")}</div>`;
  }
@@ -773,10 +773,6 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
   if(used){toast(nm(id)+" is in some expenses. Edit or delete those first.");return}if(linked){toast("A member is linked to "+nm(id)+". Remove or move that member first.");return}
   if(IDS.length<=1)return;if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent="Sure?";return}
   const ppl=IDS.filter(i=>i!==id);fb.setPeople(ppl,S.names).then(()=>{IDS=ppl;toast("Removed");renderAllNames();renderSet()},fail)});
- const unusedP=()=>IDS.filter(i=>!MEMBERS.some(m=>m.pid===i)&&!EX.some(e=>e.payer===i||(e.split||[]).includes(i)));
- if($("rmUnused"))$("rmUnused").onclick=()=>{const x=$("rmUnused"),un=unusedP();if(!un.length){toast("Everyone left has joined or is in an expense");return}if(un.length>=IDS.length)return;
-  if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent=`Tap again: remove ${un.map(nm).join(", ")}`;return}
-  const ppl=IDS.filter(i=>!un.includes(i));fb.setPeople(ppl,S.names).then(()=>{IDS=ppl;toast(un.length+" removed ✓");renderAllNames();renderSet()},fail)};
  $("saveNames").onclick=()=>{IDS.forEach(i=>{const v=$("pn-"+i).value.trim();if(v)S.names[i]=v});renderAllNames();fb.setPeople(IDS,S.names).then(()=>toast("Names saved ✓"),fail)};
  b.querySelectorAll(".perms").forEach(g=>g.onclick=e=>{const x=e.target.closest(".perm");if(x)x.setAttribute("aria-pressed",x.getAttribute("aria-pressed")!=="true")});
  const readPerms=g=>Object.fromEntries(PERMS.map(([k])=>[k,g.querySelector(`[data-p="${k}"]`).getAttribute("aria-pressed")==="true"]));
@@ -892,8 +888,11 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
    delComment:async(id,cid)=>{const b=F.writeBatch(db);b.delete(D("memories",id,"comments",cid));b.update(D("memories",id),{cc:F.increment(-1)});await b.commit()}
   };
   U.getRedirectResult(auth).catch(err=>toast("Sign-in failed: "+err.message));
-  let subs=[],dataOn=false,replacing=false;
-  const stopAll=()=>{subs.forEach(f=>f());subs=[];dataOn=false};
+  let subs=[],dataOn=false,replacing=false,SV=null,gotE=false,gotMem=false,cleaning=false;
+  function autoClean(){if(!isAdmin()||!SV||!gotE||!gotMem||SV.presetCleaned||cleaning||!Array.isArray(SV.people))return;
+   const keep=SV.people.filter(i=>i===M.pid||MEMBERS.some(m=>m.pid===i)||EX.some(e=>e.payer===i||(e.split||[]).includes(i)));
+   cleaning=true;F.updateDoc(D("trip","settings"),{people:keep,presetCleaned:Date.now()}).then(()=>{const n=SV.people.length-keep.length;if(n)toast(n+" unused names removed ✓")},()=>{cleaning=false})}
+  const stopAll=()=>{subs.forEach(f=>f());subs=[];dataOn=false;gotE=gotMem=false};
   function startData(){if(dataOn)return;dataOn=true;
    $("status").textContent="Loading…";const slow=setTimeout(()=>$("status").textContent="Still loading… check your internet connection.",10000);
    subs.push(F.onSnapshot(C("plan"),q=>{
@@ -902,13 +901,13 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
      if(isAdmin()&&!q.metadata.fromCache&&!replacing&&DEF_DAYS.some(d=>!got[d.d]||got[d.d].ver!==PLAN_VER)){replacing=true;fb.replacePlan().then(()=>toast("New itinerary loaded ✓"),err=>{replacing=false;fail(err)})}
      DAYS=DEF_DAYS.map(d=>got[d.d]?Object.assign({},d,got[d.d],{stops:got[d.d].stops||[]}):JSON.parse(JSON.stringify(d)));ls.set("vn26plan",DAYS);
      if(!dragging&&!$("sheet").open)renderPlan()},()=>{}));
-   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people)&&v.people.length)IDS=v.people.slice()}if(isAdmin()&&!(v&&Array.isArray(v.people)&&v.people.length))fb.setPeople(IDS,S.names).catch(()=>{});renderMe();renderAllNames()},()=>{}));
-   subs.push(F.onSnapshot(C("expenses"),q=>{clearTimeout(slow);EX=q.docs.map(s=>Object.assign({id:s.id},s.data(),{amt:+s.data().amt}));renderMoney();
+   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people)&&v.people.length)IDS=v.people.slice()}SV=v;autoClean();if(isAdmin()&&!(v&&Array.isArray(v.people)&&v.people.length))fb.setPeople(IDS,S.names).catch(()=>{});renderMe();renderAllNames()},()=>{}));
+   subs.push(F.onSnapshot(C("expenses"),q=>{clearTimeout(slow);EX=q.docs.map(s=>Object.assign({id:s.id},s.data(),{amt:+s.data().amt}));if(!q.metadata.fromCache){gotE=true;autoClean()}renderMoney();
      $("status").textContent=q.metadata.fromCache?"Offline: showing the last copy. Changes sync when you're back online.":""},err=>{clearTimeout(slow);$("status").textContent="Can't load expenses: "+err.message}));
    subs.push(F.onSnapshot(F.query(C("memories"),F.orderBy("ts","desc")),q=>{MEMS=q.docs.map(s=>({id:s.id,...s.data()}));if(!$("v-mem").hidden)renderMems()},()=>{}));
    if(isAdmin()){
     let gotC=false,gotM=false;
-    subs.push(F.onSnapshot(C("members"),q=>{MEMBERS=q.docs.map(s=>({id:s.id,...s.data()}));gotM=true;if(gotC)fb.ensureClaims();safeSet()},()=>{}));
+    subs.push(F.onSnapshot(C("members"),q=>{MEMBERS=q.docs.map(s=>({id:s.id,...s.data()}));gotM=true;if(!q.metadata.fromCache){gotMem=true;autoClean()}if(gotC)fb.ensureClaims();safeSet()},()=>{}));
     subs.push(F.onSnapshot(C("claims"),q=>{CLAIMS={};q.docs.forEach(s=>CLAIMS[s.id]=s.data().uid);gotC=true;if(gotM&&!q.metadata.fromCache)fb.ensureClaims();safeSet()},()=>{}));
     subs.push(F.onSnapshot(C("groupInvites"),q=>{GROUPS=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
     subs.push(F.onSnapshot(F.query(C("planLog"),F.orderBy("ts","desc"),F.limit(150)),q=>{HIST=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
