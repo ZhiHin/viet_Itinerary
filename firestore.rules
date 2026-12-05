@@ -20,7 +20,22 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isAdmin();
       allow update: if isAdmin() || (isMember() && onlyChanges(['names'])
-        && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me().pid]));
+        && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me().pid]))
+        || newJoiner();
+    }
+
+    // A friend joining with the group link adds exactly one new person (themselves) with their own name.
+    function joinerAfter() { return getAfter(memberPath(request.auth.uid)).data; }
+    function newJoiner() {
+      return signedIn() && !exists(memberPath(request.auth.uid))
+        && joinerAfter().get('group', null) is string
+        && !(joinerAfter().pid in resource.data.people)
+        && onlyChanges(['people', 'names'])
+        && request.resource.data.people == resource.data.people.concat([joinerAfter().pid])
+        && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([joinerAfter().pid])
+        && request.resource.data.names[joinerAfter().pid] is string
+        && request.resource.data.names[joinerAfter().pid].size() > 0
+        && request.resource.data.names[joinerAfter().pid].size() <= 20;
     }
 
     match /members/{uid} {

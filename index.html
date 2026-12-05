@@ -684,7 +684,7 @@ $("cf").onsubmit=e=>{e.preventDefault();const t=$("cIn").value.trim();if(!t||!vi
 /* ================= gate (sign in / invite) ================= */
 function gateHTML(what){
  if(me&&!M&&!me.isAnonymous)return `<div class="card gate"><h2>This account isn't part of the trip</h2><p class="muted">${esc(me.email||"")} isn't invited. Open the invite link Zhi Hin sent you, or type your code below.</p>${joinHTML()}<p><button class="lnk" type="button" data-out>Sign out</button></p></div>`;
- if(JOIN&&!M)return `<div class="card gate"><h2>Welcome to our Vietnam trip 🇻🇳</h2><p class="muted">Tap below and pick your name. That’s it.</p><button class="go" type="button" data-joinstart>Pick my name</button></div>`;
+ if(JOIN&&!M)return `<div class="card gate"><h2>Welcome to our Vietnam trip 🇻🇳</h2><p class="muted">Tap below and type your name. That’s it.</p><button class="go" type="button" data-joinstart>Join the trip</button></div>`;
  return `<div class="card gate"><h2>Join to ${esc(what)}</h2><p class="muted">Open the invite link Zhi Hin sent you, or type your invite code.</p>${joinHTML()}
  <p class="small muted" style="margin-top:14px">Lost access after changing phone or clearing your browser? Ask Zhi Hin for a new code. Your expenses stay safe.</p></div>`}
 const adminLogin=()=>`<p class="small muted" style="text-align:center;margin-top:28px"><button class="lnk" type="button" data-signin style="font-size:13px">Trip admin sign-in</button></p>`;
@@ -696,10 +696,20 @@ async function startJoin(){if(!fb){toast("Still loading, try again in a second")
   if(g.people)IDS=g.people;if(g.names)Object.assign(S.names,g.names);pickState=g;renderPicker()}
  catch(err){pickState=null;b.innerHTML=gateHTML("join the trip");bindGate(b);toast(/admin-restricted|operation-not-allowed/.test(err.code||"")?"Joining isn’t switched on yet. Ask Zhi Hin.":"Couldn’t open the link: "+(err.message||err))}}
 let pickState=null;
-function renderPicker(){const g=pickState,b=$("setBody");
-  b.innerHTML=`<div class="card"><h2>Who are you?</h2><p class="muted" style="margin-top:0">Pick your name. Taken names belong to someone who already joined.</p><div class="opts" id="pick">${IDS.map(i=>`<button type="button" class="opt" data-pick="${i}" ${g.taken.has(i)?"disabled style='opacity:.45'":""}>${esc(nm(i))}${g.taken.has(i)?" · taken":""}</button>`).join("")}</div><p class="small muted" style="margin-top:14px">Your name is taken but it’s you (new phone)? Ask Zhi Hin to free it up, then open the link again.</p></div>`;
-  $("pick").onclick=async e=>{const x=e.target.closest("[data-pick]");if(!x||x.disabled)return;if(x.dataset.arm!=="1"){$("pick").querySelectorAll("[data-pick]").forEach(y=>{y.dataset.arm="";y.setAttribute("aria-pressed","false")});x.dataset.arm="1";x.setAttribute("aria-pressed","true");toast(`Tap ${nm(x.dataset.pick)} again to confirm`);return}
-   const pid=x.dataset.pick;try{await fb.joinGroup(JOIN,pid,g.perms);JOIN="";ls.set("vn26join","");pickState=null;toast(`Welcome, ${nm(pid)}! 🎉`);renderSet()}catch(err){toast(err.code==="permission-denied"?"Someone just took that name, pick again":(err.message||"Couldn’t join"));startJoin()}}}
+function renderPicker(){const g=pickState,b=$("setBody");const free=IDS.filter(i=>!g.taken.has(i));
+  b.innerHTML=`<div class="card"><h2>Welcome to our Vietnam trip 🇻🇳</h2><p class="muted" style="margin-top:0">Type your name and tap Join. That’s it.</p>
+   <label for="jName">Your name</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="jName" maxlength="20" placeholder="e.g. Peiqi" autocomplete="given-name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="jGo">Join</button></div>
+   ${free.length?`<p class="small muted" style="margin:16px 0 6px">Zhi Hin already added you? Tap your name instead:</p><div class="opts" id="pick">${free.map(i=>`<button type="button" class="opt" data-pick="${i}">${esc(nm(i))}</button>`).join("")}</div>`:""}
+   <p class="small muted" style="margin-top:14px">Joined before on another phone? Ask Zhi Hin to free up your name, then open the link again.</p></div>`;
+  const done=pid=>{JOIN="";ls.set("vn26join","");pickState=null;toast(`Welcome, ${nm(pid)}! 🎉`);renderSet()};
+  const pickOld=async pid=>{try{await fb.joinGroup(JOIN,pid,g.perms);done(pid)}catch(err){toast(err.code==="permission-denied"?"Someone just took that name, try again":(err.message||"Couldn’t join"));startJoin()}};
+  $("jGo").onclick=async()=>{const v=$("jName").value.trim().replace(/\s+/g," ");if(!v){$("jName").focus();return}
+   const same=IDS.find(i=>nm(i).toLowerCase()===v.toLowerCase());
+   if(same&&g.taken.has(same)){toast(`“${v}” is already in the trip. Add an initial, like “${v} L”.`);return}
+   if(same)return pickOld(same);
+   $("jGo").disabled=true;try{const pid=await fb.joinNew(JOIN,v,g.perms);S.names[pid]=v;IDS=[...IDS,pid];done(pid)}catch(err){$("jGo").disabled=false;toast(err.code==="permission-denied"?"Couldn’t join. Ask Zhi Hin for a new link.":(err.message||"Couldn’t join"))}};
+  $("jName").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("jGo").click()}};
+  if($("pick"))$("pick").onclick=e=>{const x=e.target.closest("[data-pick]");if(!x)return;if(x.dataset.arm!=="1"){$("pick").querySelectorAll("[data-pick]").forEach(y=>{y.dataset.arm="";y.setAttribute("aria-pressed","false")});x.dataset.arm="1";x.setAttribute("aria-pressed","true");toast(`Tap ${nm(x.dataset.pick)} again to confirm`);return}pickOld(x.dataset.pick)}}
 function signIn(){if(!fb){toast("Still loading, try again in a second");return}fb.signIn()}
 async function redeem(code){if(!fb){toast("Still loading, try again in a second");return}if(redeem.busy)return;redeem.busy=1;ls.set("vn26invite",code);toast("Checking code…");try{await fb.redeem(code);ls.set("vn26invite","");toast("Welcome! You're in 🎉")}catch(err){ls.set("vn26invite","");toast(err.message||"That code didn't work")}finally{redeem.busy=0}}
 {const j=/[?&]join=([A-Za-z0-9]+)/.exec(location.search);if(j){JOIN=j[1].toUpperCase();ls.set("vn26join",JOIN);try{history.replaceState(null,"",location.pathname+"#set")}catch(_){}}}
@@ -720,9 +730,9 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
  if(A){
   h+=`<div class="card"><h2>People in the trip</h2><p class="small muted" style="margin:-6px 0 0">These names show everywhere. Each person can also change their own.</p>${IDS.map((i,n)=>`<label for="pn-${i}">Person ${n+1}</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="pn-${i}" maxlength="20" value="${esc(nm(i))}" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" class="btn" data-prm="${i}" style="background:var(--bg);color:var(--bad);border:1px solid var(--line)">Remove</button></div>`).join("")}
    <label for="pnNew">Add a person</label><div class="join" style="margin-top:0"><input id="pnNew" maxlength="20" placeholder="Name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="addPerson">Add</button></div>
-   <button class="go" type="button" id="saveNames">Save names</button></div>`;
+   <button class="go" type="button" id="saveNames">Save names</button><button type="button" class="lnk bad" id="rmUnused" style="margin-top:10px">Remove everyone who hasn’t joined yet</button><p class="small muted" style="margin:4px 0 0">Friends add themselves when they open the group link.</p></div>`;
   {const g=GROUPS.find(x=>x.active);const link=g?location.origin+location.pathname+"?join="+g.id:"";
-  h+=`<div class="card"><h2>Group invite link</h2><p class="small muted" style="margin:-6px 0 0">One link for everyone. Each friend opens it and picks their name. A name can only be taken once.</p>
+  h+=`<div class="card"><h2>Group invite link</h2><p class="small muted" style="margin:-6px 0 0">One link for everyone. Each friend opens it and types their name, and they’re added to the trip. One login per person.</p>
    ${g?`<p style="margin:12px 0 4px;overflow-wrap:anywhere"><b>${esc(link)}</b></p><div class="mrow"><button class="btn map" type="button" data-copy="${esc(link)}">Copy link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Join our Vietnam trip page, open this and pick your name: "+link)}" target="_blank" rel="noopener">Send on WhatsApp</a></div>
    <div class="sub small muted" style="margin-top:8px">New people get: ${PERMS.filter(([k])=>g.perms&&g.perms[k]).map(([,l])=>l).join(", ")||"view only"}</div>
    <div class="mrow" style="margin-top:10px"><button class="btn" type="button" id="grpNew">Make a new link (old one stops)</button><button class="btn" type="button" id="grpOff" style="color:var(--bad)">Turn off link</button></div>`
@@ -763,6 +773,10 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
   if(used){toast(nm(id)+" is in some expenses. Edit or delete those first.");return}if(linked){toast("A member is linked to "+nm(id)+". Remove or move that member first.");return}
   if(IDS.length<=1)return;if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent="Sure?";return}
   const ppl=IDS.filter(i=>i!==id);fb.setPeople(ppl,S.names).then(()=>{IDS=ppl;toast("Removed");renderAllNames();renderSet()},fail)});
+ const unusedP=()=>IDS.filter(i=>!MEMBERS.some(m=>m.pid===i)&&!EX.some(e=>e.payer===i||(e.split||[]).includes(i)));
+ if($("rmUnused"))$("rmUnused").onclick=()=>{const x=$("rmUnused"),un=unusedP();if(!un.length){toast("Everyone left has joined or is in an expense");return}if(un.length>=IDS.length)return;
+  if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent=`Tap again: remove ${un.map(nm).join(", ")}`;return}
+  const ppl=IDS.filter(i=>!un.includes(i));fb.setPeople(ppl,S.names).then(()=>{IDS=ppl;toast(un.length+" removed ✓");renderAllNames();renderSet()},fail)};
  $("saveNames").onclick=()=>{IDS.forEach(i=>{const v=$("pn-"+i).value.trim();if(v)S.names[i]=v});renderAllNames();fb.setPeople(IDS,S.names).then(()=>toast("Names saved ✓"),fail)};
  b.querySelectorAll(".perms").forEach(g=>g.onclick=e=>{const x=e.target.closest(".perm");if(x)x.setAttribute("aria-pressed",x.getAttribute("aria-pressed")!=="true")});
  const readPerms=g=>Object.fromEntries(PERMS.map(([k])=>[k,g.querySelector(`[data-p="${k}"]`).getAttribute("aria-pressed")==="true"]));
@@ -837,6 +851,13 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
     return {perms:g.data().perms,taken:new Set(cl.docs.map(d=>d.id)),people:Array.isArray(sv.people)&&sv.people.length?sv.people:null,names:sv.names||null}},
    async joinGroup(code,pid,perms){const u=auth.currentUser;const b=F.writeBatch(db);b.set(D("claims",pid),{uid:u.uid});
     b.set(D("members",u.uid),{role:"member",pid,perms,group:code,name:"",email:"",photo:"",joined:Date.now()});await b.commit()},
+   async joinNew(code,name,perms){const u=auth.currentUser;const pid="p"+uid8();
+    await F.runTransaction(db,async tx=>{const st=await tx.get(D("trip","settings"));const sv=st.exists()?st.data():{};
+     if(!Array.isArray(sv.people))throw new Error("Joining isn’t ready yet. Ask Zhi Hin to open Settings once.");
+     tx.update(D("trip","settings"),{people:[...sv.people,pid],["names."+pid]:name});
+     tx.set(D("claims",pid),{uid:u.uid});
+     tx.set(D("members",u.uid),{role:"member",pid,perms,group:code,name,email:"",photo:"",joined:Date.now()})});
+    return pid},
    mkGroup:async(code,perms)=>{const b=F.writeBatch(db);GROUPS.filter(g=>g.active).forEach(g=>b.update(D("groupInvites",g.id),{active:false}));b.set(D("groupInvites",code),{active:true,perms,ts:Date.now()});await b.commit()},
    offGroup:id=>F.updateDoc(D("groupInvites",id),{active:false}),
    freeName:async pid=>{const b=F.writeBatch(db);b.delete(D("claims",pid));MEMBERS.filter(m=>m.pid===pid&&m.role!=="admin").forEach(m=>b.delete(D("members",m.id)));await b.commit()},
@@ -881,7 +902,7 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
      if(isAdmin()&&!q.metadata.fromCache&&!replacing&&DEF_DAYS.some(d=>!got[d.d]||got[d.d].ver!==PLAN_VER)){replacing=true;fb.replacePlan().then(()=>toast("New itinerary loaded ✓"),err=>{replacing=false;fail(err)})}
      DAYS=DEF_DAYS.map(d=>got[d.d]?Object.assign({},d,got[d.d],{stops:got[d.d].stops||[]}):JSON.parse(JSON.stringify(d)));ls.set("vn26plan",DAYS);
      if(!dragging&&!$("sheet").open)renderPlan()},()=>{}));
-   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people)&&v.people.length)IDS=v.people.slice()}renderMe();renderAllNames()},()=>{}));
+   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people)&&v.people.length)IDS=v.people.slice()}if(isAdmin()&&!(v&&Array.isArray(v.people)&&v.people.length))fb.setPeople(IDS,S.names).catch(()=>{});renderMe();renderAllNames()},()=>{}));
    subs.push(F.onSnapshot(C("expenses"),q=>{clearTimeout(slow);EX=q.docs.map(s=>Object.assign({id:s.id},s.data(),{amt:+s.data().amt}));renderMoney();
      $("status").textContent=q.metadata.fromCache?"Offline: showing the last copy. Changes sync when you're back online.":""},err=>{clearTimeout(slow);$("status").textContent="Can't load expenses: "+err.message}));
    subs.push(F.onSnapshot(F.query(C("memories"),F.orderBy("ts","desc")),q=>{MEMS=q.docs.map(s=>({id:s.id,...s.data()}));if(!$("v-mem").hidden)renderMems()},()=>{}));
