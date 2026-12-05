@@ -148,9 +148,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .chips{background:var(--bg)}.tabs{background:var(--card)}
 .tabs .wrap{grid-template-columns:repeat(4,1fr)}
 .stop{touch-action:pan-y}
-.grip{grid-column:2;grid-row:1;align-self:start;justify-self:end;border:0;background:none;color:var(--mute);width:36px;height:36px;margin:-8px -10px 0 0;border-radius:10px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.grip{position:absolute;top:4px;right:2px;z-index:1;border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .grip svg{width:20px;height:20px}
-.sc.hasgrip{grid-template-columns:minmax(0,1fr) auto}
+.sc{position:relative}.sc.hasgrip{padding-right:42px}
 .sortable-ghost .sc{outline:2px dashed var(--teal);opacity:.5}
 .sortable-chosen .sc{box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .tl.empty{min-height:56px}
@@ -455,11 +455,12 @@ const myPid=()=>M&&M.pid;
  $("count").textContent=day<0?(-day===1?"Tomorrow! ✈":`${-day} days to go`):day<6?`Day ${day+1} of 6`:"Trip done ♥";}
 
 /* ================= photos via Wikipedia (cached) ================= */
-const PC=ls.get("vn26img",{});
+const PC=ls.get("vn26img2",{});
 async function photo(q){if(!q)return null;if(PC[q]!==undefined)return PC[q];
  try{const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=900&gsrsearch="+encodeURIComponent(q));
-  const j=await r.json();const pg=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).find(p=>p.thumbnail);
-  PC[q]=pg?pg.thumbnail.source:null;ls.set("vn26img",PC);return PC[q]}catch(_){return null}}
+  const j=await r.json();const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase();const words=norm(q).split(/\W+/).filter(w=>w.length>3);
+  const pg=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).find(p=>p.thumbnail&&/\.(jpe?g|png|webp)/i.test(p.thumbnail.source)&&words.some(w=>norm(p.title).includes(w)));
+  PC[q]=pg?pg.thumbnail.source:null;ls.set("vn26img2",PC);return PC[q]}catch(_){return null}}
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);loadImg(e.target)}}),{rootMargin:"500px"}):null;
 async function loadImg(el){const src=okUrl(el.dataset.url)?el.dataset.url:await photo(el.dataset.q);if(!src){if(el.classList.contains("thumb"))el.remove();return}
  el.onload=()=>el.classList.add("in");el.onerror=()=>{if(el.classList.contains("thumb"))el.remove()};el.src=src}
