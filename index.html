@@ -136,6 +136,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .sheet h2{margin:0 0 4px;font-size:20px}
 .sbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .sbtns button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.sbtns .bad{color:var(--bad)}
 .sbtns .save{background:var(--teal);color:#fff;border-color:var(--teal)}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#16211f;color:#fff;padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:50;max-width:92vw;box-shadow:var(--sh);font-size:15px}
 .toast[hidden]{display:none}
@@ -151,6 +152,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .grip{position:absolute;top:4px;right:2px;z-index:1;border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .grip svg{width:20px;height:20px}
 .sc{position:relative}.sc.hasgrip{padding-right:42px}
+.stop.opt .sc{background:#f7f9fc;box-shadow:none;border:1.5px dashed #c6d2e3}.stop.opt .sc h3{color:#3d4f68}
+.tag.opt{background:#e6eef9;color:#2f5a96}
+.optrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:15px}.optrow input{width:22px;height:22px;margin:0;accent-color:var(--teal)}
 .sortable-ghost .sc{outline:2px dashed var(--teal);opacity:.5}
 .sortable-chosen .sc{box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .tl.empty{min-height:56px}
@@ -299,6 +303,7 @@ main{padding-bottom:64px}
  <p class="small muted" style="margin:0" id="sSub"></p>
  <label for="sTm">Time</label><input id="sTm" placeholder="13:00–14:00" maxlength="30">
  <label for="sW">What</label><input id="sW" placeholder="Lunch at Ăn Thôi" maxlength="80" required>
+ <label class="optrow"><input type="checkbox" id="sO"> Optional: only if there’s time</label>
  <label for="sN">Notes</label><textarea id="sN" maxlength="400" placeholder="Address, what to order, tips"></textarea>
  <label for="sL">Google Maps link (optional)</label><input id="sL" placeholder="Paste a link copied from Google Maps" maxlength="500" inputmode="url">
  <p class="small muted" style="margin:4px 0 0">In Google Maps tap Share → Copy link, then paste it here. It’s used instead of the search below.</p>
@@ -358,66 +363,99 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyCQbgkBy9Zog-HxqFYMNH8iCWUjAjJ1lgE",authDom
 <script>
 {
 const HERO="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1400&q=70";
+const G=q=>"https://www.google.com/maps/search/?api=1&query="+q;
+const OPT="Optional",IFT="If there's time";
 const RAW=[
- {d:"9",w:"Wed",c:"Da Nang → Hoi An",t:"Arrive, nails and Hoi An by night",img:"Hội An Ancient Town",g:"Lunch first, girls do nails while the boys grab coffee, then get ready at the Airbnb for Hoi An photos.",s:[
-  ["11:00–11:45","Land at Da Nang airport","Immigration, bags, SIM and some cash.","Da Nang International Airport"],
-  ["11:45–12:00","Grab to Ăn Thôi","10–15 min. With lots of luggage, 2 Grabs vs a private car. Don't assume the restaurant keeps bags."],
-  ["12:00–13:15","Lunch at Ăn Thôi","114 Bạch Đằng, Hải Châu. Bánh xèo, nem lụi, garlic prawns. Michelin Bib Gourmand.","An Thoi 114 Bach Dang Da Nang",null,"Bánh xèo"],
-  ["13:15–13:45","Da Nang Cathedral (pink church)","Mostly outside photos.","Da Nang Cathedral",null,"Da Nang Cathedral"],
-  ["13:45–14:45","Han Market","Snacks, coffee, souvenirs. Don't overbuy on day 1.","Han Market Da Nang",null,"Han Market Da Nang"],
-  ["15:00–17:00","Girls: Hani Nail Studio","66 Lê Tấn Toán, An Hải. Send design photos, ask about gel and removal prices.","Hani Nail Studio 66 Le Tan Toan Da Nang","Book first"],
-  ["15:00–17:00","Boys: Nep Bakery & Coffee or My Khe Beach","Coffee nearby or a beach walk. Agree a pickup time with the girls.","My Khe Beach Da Nang",null,"My Khe Beach"],
-  ["17:00–18:00","Grab to the An Bang Beach Airbnb","45–60 min. Check in."],
-  ["18:00–19:00","Shower, make-up, change","Keep this hour free."],
-  ["19:00–22:00","Hoi An Ancient Town at night","Japanese Covered Bridge → lantern streets → Thu Bồn riverside → night market. Lantern boat, bánh mì, cao lầu.","Hoi An Ancient Town",null,"Japanese Covered Bridge"]]},
- {d:"10",w:"Thu",c:"Ba Na Hills",t:"Golden Bridge day trip",img:"Golden Bridge Bà Nà Hills",g:"Golden Bridge, gardens, French Village. Alpine Coaster if your ticket has it.",s:[
-  ["06:30–07:00","Wake up, quick breakfast","Jacket, sunscreen, power bank, comfy shoes, water. It's cooler on top."],
-  ["07:00–08:30","An Bang → Ba Na Hills","Book a return car; confirm pickup point and return time."],
-  ["08:30–10:00","Cable car and the Golden Bridge","Photos first, before it gets busy.","Sun World Ba Na Hills Da Nang"],
-  ["10:00–11:30","Le Jardin D'Amour gardens",""],
-  ["11:30–12:30","Lunch in the park","Check whether your ticket includes the buffet."],
-  ["12:30–14:30","French Village","Square, church, street photos.",null,null,"Bà Nà Hills"],
-  ["14:30–15:30","Alpine Coaster / Fantasy Park","You compared the RM90 and RM165.05 tickets: check what each includes.",null,"Check ticket"],
-  ["15:30–16:30","Free time, last photos",""],
-  ["16:30–18:00","Down the mountain, back to the Airbnb",""],
-  ["18:00–21:00","Dinner and rest","Nothing fixed. Eat near An Bang or go back into Hoi An."]]},
- {d:"11",w:"Fri",c:"Hoi An · Da Nang",t:"Free day: beach and good food",img:"Cao lầu",g:"The ChatGPT plan had no 11 Dec, so this uses restaurants from your list. Change it however you like.",s:[
-  ["Morning","Sleep in, An Bang Beach","Slow breakfast and beach time near the Airbnb.","An Bang Beach Hoi An"],
-  ["12:00","Lunch at Bếp Cuốn Đà Nẵng","31–33 Trần Bạch Đằng. Sharing platters, spring rolls, bánh xèo.","Bep Cuon 31 33 Tran Bach Dang Da Nang",null,"Gỏi cuốn"],
-  ["Afternoon","Pizza 4P's, or more Hoi An","8 Hoàng Văn Thụ: burrata pizza, crab pasta. Or tailors and cafés in the old town.","Pizza 4Ps 8 Hoang Van Thu Da Nang"],
-  ["18:30","Dinner at Mộc Quán Seafood","26 Tô Hiến Thành, An Hải. Crab, lobster, prawns. Seafood is priced by weight: ask first.","Moc Quan Seafood 26 To Hien Thanh Da Nang","Book first"],
-  ["Late","Hai Còi grilled chicken wings","08 Nguyễn Văn Thoại. Pack tonight: early start tomorrow.","Chan Canh Ga Nuong Hai Coi 08 Da Nang"]]},
- {d:"12",w:"Sat",c:"Fly to Saigon",t:"Check out, fly 12:35, District 1 night",img:"Saigon Central Post Office",g:"Be at Da Nang airport by about 10:30. Easy evening in District 1.",s:[
-  ["07:00–08:00","Pack","Passports, chargers, everything you bought."],
-  ["08:00–08:30","Breakfast near the Airbnb","Nowhere with a queue."],
-  ["08:30–09:00","Check out","Car booked in advance, not a last-minute Grab."],
-  ["09:00–10:00","An Bang → Da Nang airport","45–60 min.","Da Nang International Airport"],
+ {d:"9",w:"Wed",c:"Da Nang → Hoi An",t:"Arrive, nails and Hoi An by night",img:"Hội An Ancient Town",g:"Pink church and Han Market after lunch, girls' nails at 2 PM, then get ready at the Airbnb for Hoi An at night.",s:[
+  ["11:00–12:00","Land at Da Nang airport","Immigration, bags, change money and buy SIM cards.","Da Nang International Airport"],
+  ["12:00–12:50","Lunch at Ăn Thôi","114 Bạch Đằng, Hải Châu. Get the bánh xèo and nem lụi.",null,null,"Bánh xèo","An+Thoi+114+Bach+Dang+Da+Nang"],
+  ["12:50–13:15","Da Nang Cathedral (pink church)","156 Trần Phú. Quick photos outside.",null,null,"Da Nang Cathedral","Da+Nang+Cathedral"],
+  ["13:15–13:50","Han Market","119 Trần Phú, a short walk from the church. Snacks and souvenirs, but keep it short so you're on time for nails.",null,null,"Han Market Da Nang","Han+Market+Da+Nang"],
+  ["14:00–16:00","Hani Nail Studio (girls)","Booked for 2:00 PM. Confirm gel, removal and design prices first. Boys wait at a café nearby.",null,"Booked 2 PM",null,"Hani+Nail+Studio+Da+Nang"],
+  ["16:00–17:00","Grab to the Hoi An Airbnb","45–60 min. Drop bags and check in. Ask the host before the trip whether you can leave bags early."],
+  ["17:00–18:30","Shower, make-up, change","Take your time before the night out."],
+  ["18:30–19:00","Grab to Hoi An old town",""],
+  ["19:00–20:00","Dinner at Morning Glory Original","136 Nguyễn Thái Học. Cao lầu, white rose dumplings, bánh xèo.",null,null,"Cao lầu","Morning+Glory+Original+Hoi+An"],
+  ["20:00–21:30","Hoi An Ancient Town at night","Lantern streets, the riverside, the night market and floating a lantern.","Hoi An Ancient Town",null,"Hội An Ancient Town"],
+  ["21:30+","Back to the Airbnb","Sleep early: Ba Na Hills starts at 6:45 tomorrow."],
+  [IFT,"Hoài River boat ride","Small boat, float a lantern, riverside photos.",null,OPT,null,"Hoai+River+Hoi+An"],
+  [IFT,"Hoi An Night Market","Lanterns, souvenirs and local snacks.",null,OPT,null,"Hoi+An+Night+Market"]]},
+ {d:"10",w:"Thu",c:"Ba Na Hills · Da Nang",t:"Golden Bridge, then Pizza 4P's",img:"Golden Bridge Bà Nà Hills",g:"Bring a light jacket: it's cooler on the mountain. Allow 45–60 min from Ba Na to the city and 45–60 min back to Hoi An.",s:[
+  ["06:45–08:00","Leave for Ba Na Hills","Private car or a Grab booked the night before. About an hour."],
+  ["08:00–09:00","Tickets and the cable car","Sun World Ba Na Hills, Hòa Ninh.",null,null,"Bà Nà Hills","Sun+World+Ba+Na+Hills+Da+Nang"],
+  ["09:00–10:30","Golden Bridge","Do the photos first, before the crowds.",null,null,"Golden Bridge (Vietnam)","Sun+World+Ba+Na+Hills+Da+Nang"],
+  ["10:30–11:30","Le Jardin D'Amour","Flower gardens and the Buddha statue."],
+  ["11:30–12:30","Lunch on the mountain","Ba Na restaurant or the buffet. Check if your ticket includes it."],
+  ["12:30–14:30","French Village","European streets, the church and the square."],
+  ["14:30–15:45","Fantasy Park","Indoor rides."],
+  ["15:45–16:30","Alpine Coaster","Check your ticket includes it, and the queue.",null,"Check ticket"],
+  ["16:30–17:30","Cable car down",""],
+  ["17:30–18:00","Grab to Pizza 4P's","Into Da Nang city."],
+  ["18:00–19:30","Dinner at Pizza 4P's Hoàng Văn Thụ","8 Hoàng Văn Thụ. Burrata pizza, crab spaghetti, 4 cheese, half-and-half.",null,"Book first","Pizza","Pizza+4Ps+8+Hoang+Van+Thu+Da+Nang"],
+  ["19:30–20:30","Back to the Hoi An Airbnb","45–60 min."],
+  [IFT,"Dragon Bridge","Lit up at night, good for photos.",null,OPT,"Dragon Bridge (Da Nang)","Dragon+Bridge+Da+Nang"],
+  [IFT,"Love Bridge","Riverside walk.",null,OPT,null,"Love+Bridge+Da+Nang"],
+  [IFT,"Son Tra Night Market","Night market and local snacks.",null,OPT,null,"Son+Tra+Night+Market"]]},
+ {d:"11",w:"Fri",c:"Hoi An",t:"Bánh mì, basket boats and lanterns",img:"Japanese Covered Bridge",g:"Old town in the morning, countryside after lunch, lanterns at dusk. December can be rainy: move the basket boat and beach around the weather.",s:[
+  ["07:45–08:30","Breakfast at Bánh Mì Phượng","2B Phan Châu Trinh. Get the mixed bánh mì.",null,null,"Bánh mì","Banh+Mi+Phuong+2B+Phan+Chau+Trinh+Hoi+An"],
+  ["08:30–09:30","Japanese Covered Bridge","Photos in the old town.",null,null,"Japanese Covered Bridge","Japanese+Covered+Bridge+Hoi+An"],
+  ["09:30–10:30","Fujian Assembly Hall and old houses","Historic buildings around the old town.","Fujian Assembly Hall Hoi An"],
+  ["10:30–11:30","Cam Thanh basket boats","Round bamboo boats through the water-coconut forest. Allow 60–90 min.",null,"Weather",null,"Cam+Thanh+Coconut+Forest+Hoi+An"],
+  ["11:30–12:00","Back to the old town",""],
+  ["12:00–13:00","Lunch at Morning Glory Original","136 Nguyễn Thái Học. White rose, cao lầu, bánh xèo.",null,null,null,"Morning+Glory+Original+Hoi+An"],
+  ["13:00–14:00","Tra Que Vegetable Village","Herb gardens and countryside photos.",null,null,null,"Tra+Que+Vegetable+Village+Hoi+An"],
+  ["14:00–15:00","Back to town","Rest and browse the shops."],
+  ["15:00–15:45","Mót Hội An","150 Trần Phú. Try nước mót, the lemongrass herbal drink.",null,null,null,"Mot+Hoi+An+150+Tran+Phu"],
+  ["15:45–17:30","Free time in the old town","Souvenirs and photos."],
+  ["17:30–18:30","Hoài River at dusk","Watch the lanterns come on.",null,null,null,"Hoai+River+Hoi+An"],
+  ["18:30–19:30","Night market and riverside","",null,null,null,"Hoi+An+Night+Market"],
+  ["19:30–21:00","Seafood dinner at An Bang Beach","Prawns, crab and shellfish. Check the weight and price before you order.",null,null,null,"Seafood+Restaurant+An+Bang+Beach+Hoi+An"],
+  [IFT,"Thanh Ha Pottery Village","Try pottery and watch traditional pot making.",null,OPT,null,"Thanh+Ha+Pottery+Village+Hoi+An"],
+  [IFT,"Hoi An Memories show","At Hoi An Memories Land. Check that day's show times first.",null,OPT,null,"Hoi+An+Memories+Land"],
+  [IFT,"An Bang Beach walk","Beach walk and photos.",null,OPT,null,"An+Bang+Beach+Hoi+An"]]},
+ {d:"12",w:"Sat",c:"Hoi An → Saigon",t:"Fly 12:35, Pizza 4P's at 8:30 PM",img:"Nguyễn Huệ Boulevard",g:"Travel day. Late phở lunch after landing, Nguyen Hue walk, then the 8:30 PM table at Pizza 4P's.",s:[
+  ["08:00–09:00","Breakfast in Hoi An","Bánh mì or local noodles."],
+  ["09:00–10:00","Pack and check out","Passports, chargers, everything you bought."],
+  ["10:00–11:00","Grab to Da Nang airport","Leave some buffer.","Da Nang International Airport"],
   ["12:35","Flight DAD → SGN","About 1 h 25 min.",null,"Flight"],
-  ["Afternoon","Grab to District 1, check in, rest",""],
-  ["16:30–17:45","Notre-Dame, Post Office, Book Street","All a few minutes' walk apart. Cathedral is outside photos only.","Saigon Central Post Office",null,"Notre-Dame Cathedral Basilica of Saigon"],
-  ["18:00–19:30","Dinner at Bếp Cuốn Sài Gòn","","Bep Cuon Sai Gon Ho Chi Minh"],
-  ["19:30–21:30","Nguyen Hue Walking Street","Night views, coffee, photos.","Nguyen Hue Walking Street",null,"Nguyễn Huệ Boulevard"]]},
- {d:"13",w:"Sun",c:"Ho Chi Minh City",t:"Egg coffee, palace and shopping",img:"Independence Palace",g:"Main shopping day, as you asked: sights in the morning, shops after.",s:[
-  ["08:00–09:00","Little HaNoi Egg Coffee","119/5 Yersin. Egg coffee and mango toast.","Little HaNoi Egg Coffee 119/5 Yersin Ho Chi Minh",null,"Egg coffee"],
-  ["09:15–10:30","Independence Palace","Allow 1–1.5 h.","Independence Palace Ho Chi Minh City"],
-  ["10:45–12:00","The New Playground","Vincom Center Đồng Khởi B1, 72 Lê Thánh Tôn. Local streetwear.","The New Playground Vincom Center Dong Khoi"],
-  ["12:00–13:00","Lunch: Bánh Canh Cua 14","Crab noodle soup. Or eat in Vincom.","Banh Canh Cua 14 Ho Chi Minh",null,"Bánh canh"],
-  ["13:00–14:30","Saigon Centre / Takashimaya","92–94 Nam Kỳ Khởi Nghĩa.","Saigon Centre Takashimaya Ho Chi Minh"],
-  ["14:45–15:30","Tân Định Pink Church","Photos from outside; be respectful of services.","Tan Dinh Church Ho Chi Minh City",null,"Tân Định Church"],
-  ["15:45–16:45","Morra Perfume Experience Center","55 Nguyễn Thị Minh Khai. Try and pick a scent.","Morra Perfume 55 Nguyen Thi Minh Khai Ho Chi Minh"],
-  ["17:00–18:15","Drop bags at the hotel, rest","Or the War Remnants Museum (closes around 17:00).","War Remnants Museum"],
-  ["18:30–20:00","Dinner at Oanh Cua","Crab and seafood.","Oanh Cua Ho Chi Minh"],
-  ["20:00+","CàphêLinh or a night walk","","CapheLinh Ho Chi Minh"]]},
- {d:"14",w:"Mon",c:"Ho Chi Minh City",t:"Ben Thanh, massage, home",img:"Bến Thành Market",g:"Fit this around your return flight time.",s:[
-  ["08:00–09:00","Breakfast at Phở Ông Cát","Check which branch first.","Pho Ong Cat Ho Chi Minh",null,"Phở"],
-  ["09:00–10:30","Ben Thanh Market","Snacks, souvenirs, gifts.","Ben Thanh Market"],
-  ["10:30–11:30","Last shopping in District 1",""],
-  ["11:30–12:30","Lunch","Bánh canh or any Vietnamese spot."],
-  ["12:30–14:00","Massage / head spa at AN's spa","18Bis/13 Nguyễn Thị Minh Khai. Skip it if your flight is early.","ANs Spa 18Bis 13 Nguyen Thi Minh Khai Ho Chi Minh","Book first"],
-  ["After","Hotel for bags → Tan Son Nhat airport","Leave at least 3 h before an international flight.","Tan Son Nhat International Airport"]]}
+  ["After landing","Grab to District 1","Check in and drop bags."],
+  ["15:30–16:30","Late lunch at Phở Ông Cát","Beef phở and beef balls. Moved earlier than planned so you're hungry again for the 8:30 PM pizza.",null,null,"Phở","Pho+Ong+Cat+Ho+Chi+Minh"],
+  ["16:30–18:00","Rest at the hotel",""],
+  ["18:00–20:00","Nguyen Hue Walking Street","Night views, coffee and photos. The Cafe Apartments (42 Nguyễn Huệ) is right on it.",null,null,"Nguyễn Huệ Boulevard","Nguyen+Hue+Walking+Street"],
+  ["20:30–22:00","Dinner at Pizza 4P's Hai Ba Trung","151A-151B Hai Bà Trưng, Xuân Hòa. Table for 6 at 8:30 PM. Short Grab from Nguyen Hue: leave around 8:10.",null,"Booked 8:30 PM",null,"Pizza+4P%27s+Hai+Ba+Trung+151A+Hai+Ba+Trung+Ho+Chi+Minh"],
+  [IFT,"Bùi Viện Walking Street","Busy nightlife and street food.",null,OPT,null,"Bui+Vien+Walking+Street"],
+  [IFT,"The Cafe Apartments","42 Nguyễn Huệ. Lots of cafés and small shops.",null,OPT,null,"42+Nguyen+Hue+Cafe+Apartments"]]},
+ {d:"13",w:"Sun",c:"Ho Chi Minh City",t:"Egg coffee, landmarks and shopping",img:"Independence Palace",g:"Classic sights in the morning, shopping and perfume in the afternoon.",s:[
+  ["07:30–08:30","Little HaNoi Egg Coffee","119/5 Yersin, Bến Thành. Egg coffee and mango toast.",null,null,"Egg coffee","Little+HaNoi+Egg+Coffee+119+Yersin+Ho+Chi+Minh"],
+  ["09:00–10:15","Independence Palace","135 Nam Kỳ Khởi Nghĩa.",null,null,"Independence Palace","Independence+Palace+Ho+Chi+Minh"],
+  ["10:15–10:45","Notre-Dame Cathedral","01 Công xã Paris. Photos from outside.",null,null,"Notre-Dame Cathedral Basilica of Saigon","Notre+Dame+Cathedral+Ho+Chi+Minh"],
+  ["10:45–11:15","Saigon Central Post Office","02 Công xã Paris, right next to the cathedral.",null,null,"Saigon Central Post Office","Saigon+Central+Post+Office"],
+  ["11:15–11:45","Book Street","Nguyễn Văn Bình book street, behind the post office. Photos.","Nguyen Van Binh Book Street Ho Chi Minh"],
+  ["12:00–13:00","Lunch at Bếp Cuốn Sài Gòn","Vietnamese rolls, good for sharing.",null,null,"Gỏi cuốn","Bep+Cuon+Sai+Gon+Ho+Chi+Minh"],
+  ["13:00–14:15","War Remnants Museum","28 Võ Văn Tần.",null,null,"War Remnants Museum","War+Remnants+Museum+Ho+Chi+Minh"],
+  ["14:30–15:45","The New Playground","Vietnamese streetwear brands.",null,null,null,"The+New+Playground+Ho+Chi+Minh"],
+  ["15:45–16:45","Saigon Centre / Takashimaya","92–94 Nam Kỳ Khởi Nghĩa, District 1.",null,null,null,"Saigon+Centre+Takashimaya+Ho+Chi+Minh"],
+  ["16:45–17:45","Morra Perfume","Perfume experience. Book ahead if you want to make one.",null,"Book first",null,"Morra+Perfume+Ho+Chi+Minh"],
+  ["18:00–19:00","Free time","Back to the hotel or keep exploring."],
+  ["19:00–20:30","Dinner at Bánh Canh Cua 14","Crab noodle soup, crab cakes and seafood toppings.",null,null,"Bánh canh","Banh+Canh+Cua+14+Ho+Chi+Minh"],
+  ["20:30+","Free time","Café or a night walk."],
+  [IFT,"The Cafe Apartments","42 Nguyễn Huệ. Cafés and small shops.",null,OPT,null,"The+Cafe+Apartments+42+Nguyen+Hue"],
+  [IFT,"CàphêLinh","The café you mentioned before.",null,OPT,null,"CapheLinh+Ho+Chi+Minh"]]},
+ {d:"14",w:"Mon",c:"Ho Chi Minh City",t:"Ben Thanh, last shopping, fly home",img:"Bến Thành Market",g:"Last coffee and souvenirs. The 20:15 flight home is not final yet: go by your ticket.",s:[
+  ["08:00–09:00","Tonkin Specialty Coffee","Egg coffee, salt coffee and a light bite.",null,null,null,"Tonkin+Specialty+Coffee+Ho+Chi+Minh"],
+  ["09:00–10:30","Ben Thanh Market","Lê Lợi, Bến Thành. Coffee, snacks, souvenirs and gifts.",null,null,"Bến Thành Market","Ben+Thanh+Market+Ho+Chi+Minh"],
+  ["10:30–11:30","Saigon Centre / District 1","Last shopping."],
+  ["11:30–12:30","Lunch","Any local Vietnamese spot."],
+  ["12:30–14:30","Free time","Back to the hotel and pack."],
+  ["14:30–15:30","Check out","Collect your bags."],
+  ["~17:00","Leave for the airport","Leave plenty of buffer.","Tan Son Nhat International Airport"],
+  ["20:15","Flight home to Malaysia","Not final yet: go by your ticket.",null,"To confirm"],
+  [IFT,"Saigon Square","Clothes and small shops.",null,OPT,null,"Saigon+Square+Ho+Chi+Minh"],
+  [IFT,"The Cafe Apartments","If you didn't make it earlier in the trip.",null,OPT,null,"42+Nguyen+Hue+Cafe+Apartments"],
+  [IFT,"Nguyen Hue Walking Street","Last photos and a walk.",null,OPT,null,"Nguyen+Hue+Walking+Street"]]}
 ];
-
-const DEF_DAYS=RAW.map(d=>({d:d.d,w:d.w,c:d.c,t:d.t,g:d.g,img:d.img,stops:d.s.map(([tm,w,n,q,tag,p],i)=>({id:"s"+d.d+"_"+i,tm,w,n:n||"",q:q||"",tag:tag||"",p:p||"",done:false}))}));
+const PLAN_VER="2026-12-05-v2";
+const DEF_DAYS=RAW.map(d=>({d:d.d,w:d.w,c:d.c,t:d.t,g:d.g,img:d.img,ver:PLAN_VER,stops:d.s.map(([tm,w,n,q,tag,p,ml],i)=>({id:"s"+d.d+"_"+i,tm,w,n:n||"",q:q||"",tag:tag||"",p:p||"",ml:ml?G(ml):"",done:false}))}));
 const CATS=["Grab","Food","Hotel","Tickets","Flight","Nails/Spa","Shopping","Other"];
 let IDS=["p1","p2","p3","p4","p5","p6"];const DEF_NAMES=["Boy 1","Boy 2","Boy 3","Girl 1","Girl 2","Girl 3"];
 const PERMS=[["plan","Edit plan"],["expAdd","Add expenses"],["expEditAll","Edit everyone's expenses"],["memories","Post memories"]];
@@ -483,11 +521,11 @@ function renderPlan(force){
   return `<article class="day" id="d${esc(d.d)}">
   <div class="cover">${imgTag("",d.img)}<span class="city">${esc(d.c)}</span>${done?`<span class="prog">${done}/${d.stops.length} done</span>`:""}<div class="cap"><div class="when">${esc(d.w)} ${esc(d.d)} Dec</div><h2>${esc(d.t)}</h2></div></div>
   ${d.g?`<p class="goal">${esc(d.g)}</p>`:""}${d.lastAt?`<p class="last">✎ Last change: <b>${esc(d.lastBy||"Someone")}</b> · ${esc(when(d.lastAt))}</p>`:""}
-  <ol class="tl${d.stops.length?"":" empty"}" data-day="${esc(d.d)}">${d.stops.map(s=>`<li class="stop${s.done?" done":""}" data-id="${esc(s.id)}">
+  <ol class="tl${d.stops.length?"":" empty"}" data-day="${esc(d.d)}">${d.stops.map(s=>`<li class="stop${s.done?" done":""}${s.tag==="Optional"?" opt":""}" data-id="${esc(s.id)}">
    <button type="button" class="ck" data-tick="${esc(d.d)}|${esc(s.id)}" aria-label="${s.done?"Mark not done":"Mark done"}: ${esc(s.w)}" aria-pressed="${!!s.done}">${CHECK}</button>
    <div class="sc${ed?" hasgrip":""}">${s.tm?`<span class="tm">${esc(s.tm)}</span>`:"<span></span>"}${ed?`<button type="button" class="grip" aria-label="Drag to move ${esc(s.w)}">${GRIP}</button>`:""}<h3>${esc(s.w)}</h3>${s.n?`<p>${esc(s.n)}</p>`:""}
     ${s.p?imgTag("thumb",okUrl(s.p)?"":s.p,okUrl(s.p)?s.p:""):""}
-    <div class="acts">${s.tag?`<span class="tag">${esc(s.tag)}</span>`:""}${(okMap(s.ml)||s.q)?`<a class="btn map" href="${esc(okMap(s.ml)?s.ml:MAP(s.q))}" target="_blank" rel="noopener">📍 Map</a>`:""}${ed?`<button type="button" class="btn" data-edit="${esc(d.d)}|${esc(s.id)}">✎ Edit</button>`:""}</div>
+    <div class="acts">${s.tag?`<span class="tag${s.tag==="Optional"?" opt":""}">${esc(s.tag)}</span>`:""}${(okMap(s.ml)||s.q)?`<a class="btn map" href="${esc(okMap(s.ml)?s.ml:MAP(s.q))}" target="_blank" rel="noopener">📍 Map</a>`:""}${ed?`<button type="button" class="btn" data-edit="${esc(d.d)}|${esc(s.id)}">✎ Edit</button>`:""}</div>
    </div></li>`).join("")}</ol>
   ${ed?`<button type="button" class="add" data-addstop="${esc(d.d)}">+ Add a stop</button>`:""}</article>`}).join("");
  const L=DAYS.filter(d=>d.lastAt).sort((a,b)=>b.lastAt-a.lastAt)[0];$("lastAll").hidden=!L;
@@ -528,18 +566,18 @@ $("days").onclick=e=>{
 let editing=null;
 function openSheet(d,id){const day=dayOf(d),s=id?day.stops.find(x=>x.id===id):null;editing={d,id};
  $("sTitle").textContent=s?"Edit stop":"Add a stop";$("sSub").textContent=`${day.w} ${day.d} Dec · ${day.c}`;
- $("sTm").value=s?s.tm:"";$("sW").value=s?s.w:"";$("sN").value=s?s.n:"";$("sQ").value=s?s.q:"";$("sL").value=s&&s.ml?s.ml:"";$("sP").value=s&&okUrl(s.p)?s.p:"";
+ $("sTm").value=s?s.tm:"";$("sW").value=s?s.w:"";$("sN").value=s?s.n:"";$("sQ").value=s?s.q:"";$("sL").value=s&&s.ml?s.ml:"";$("sP").value=s&&okUrl(s.p)?s.p:"";$("sO").checked=!!(s&&s.tag==="Optional");
  $("sDel").hidden=!s;$("sheet").showModal()}
 function sortKey(tm){const m=/(\d{1,2}):(\d{2})/.exec(tm||"");if(m)return +m[1]*60+ +m[2];const w=(tm||"").toLowerCase();return w.startsWith("morn")?420:w.startsWith("afternoon")?900:w.startsWith("even")?1080:(w.startsWith("late")||w.endsWith("+"))?1380:w==="after"?1400:700}
-$("sf").onsubmit=e=>{e.preventDefault();const {d,id}=editing;const v={tm:$("sTm").value.trim(),w:$("sW").value.trim(),n:$("sN").value.trim(),q:$("sQ").value.trim(),ml:$("sL").value.trim(),pUrl:$("sP").value.trim()};
+$("sf").onsubmit=e=>{e.preventDefault();const {d,id}=editing;const v={tm:$("sTm").value.trim(),w:$("sW").value.trim(),n:$("sN").value.trim(),q:$("sQ").value.trim(),ml:$("sL").value.trim(),opt:$("sO").checked,pUrl:$("sP").value.trim()};
  if(!v.w){$("sW").focus();return}if(v.ml&&!okMap(v.ml)){toast("That doesn’t look like a Google Maps link");$("sL").focus();return}if(v.pUrl&&!okUrl(v.pUrl)){toast("Photo link must start with https://");return}
  $("sheet").close();
  const prev=id&&dayOf(d).stops.find(x=>x.id===id);let what;
- if(!prev)what=`added “${v.w}”${v.tm?" at "+v.tm:""}`;else{const ch=[];if(prev.w!==v.w)ch.push(`title “${prev.w}” → “${v.w}”`);if(prev.tm!==v.tm)ch.push(`time ${prev.tm||"none"} → ${v.tm||"none"}`);if(prev.n!==v.n)ch.push("notes");if(prev.q!==v.q)ch.push("map search");if((prev.ml||"")!==v.ml)ch.push("map link");if((okUrl(prev.p)?prev.p:"")!==v.pUrl)ch.push("photo");
+ if(!prev)what=`added “${v.w}”${v.tm?" at "+v.tm:""}`;else{const ch=[];if(prev.w!==v.w)ch.push(`title “${prev.w}” → “${v.w}”`);if(prev.tm!==v.tm)ch.push(`time ${prev.tm||"none"} → ${v.tm||"none"}`);if(prev.n!==v.n)ch.push("notes");if(prev.q!==v.q)ch.push("map search");if((prev.ml||"")!==v.ml)ch.push("map link");if((okUrl(prev.p)?prev.p:"")!==v.pUrl)ch.push("photo");if((prev.tag==="Optional")!==v.opt)ch.push(v.opt?"marked optional":"no longer optional");
   if(!ch.length){toast("No changes");return}what=`edited “${v.w}”: ${ch.join(", ")}`}
  changeDay(d,day=>{let s=id&&day.stops.find(x=>x.id===id);
   if(!s){s={id:"s"+uid8(),done:false,tag:"",p:""};const k=sortKey(v.tm);let at=day.stops.findIndex(x=>sortKey(x.tm)>k);day.stops.splice(at<0?day.stops.length:at,0,s)}
-  s.tm=v.tm;s.w=v.w;s.n=v.n;s.q=v.q;s.ml=v.ml;if(v.pUrl)s.p=v.pUrl;else if(okUrl(s.p))s.p=""},what);
+  s.tm=v.tm;s.w=v.w;s.n=v.n;s.q=v.q;s.ml=v.ml;if(v.opt)s.tag="Optional";else if(s.tag==="Optional")s.tag="";if(v.pUrl)s.p=v.pUrl;else if(okUrl(s.p))s.p=""},what);
  toast(id?"Saved":"Stop added")};
 $("sDel").onclick=()=>{const {d,id}=editing;const day=dayOf(d);const i=day.stops.findIndex(x=>x.id===id);if(i<0)return;const old=day.stops[i];$("sheet").close();
  changeDay(d,day=>{day.stops=day.stops.filter(x=>x.id!==id)},`deleted “${old.w}”`);
@@ -695,7 +733,10 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
    <button class="go" type="button" id="mkInv">Create invite code</button>
    <div id="invList" style="margin-top:12px">${INVITES.length?INVITES.sort((a,b)=>b.ts-a.ts).map(v=>{const link=location.origin+location.pathname+"?invite="+v.id;return `<div class="mem" style="grid-template-columns:minmax(0,1fr)"><div><span class="code">${esc(v.id)}</span> <span class="badge">${v.usedBy?"used":"not used yet"}</span><div class="sub" style="margin-top:6px">For ${esc(nm(v.pid))} · ${PERMS.filter(([k])=>v.perms&&v.perms[k]).map(([,l])=>l).join(", ")||"view only"}</div>
     <div class="mrow">${v.usedBy?"":`<button class="btn" type="button" data-copy="${esc(link)}">Copy invite link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Join our Vietnam trip page: "+link+" (code "+v.id+")")}" target="_blank" rel="noopener">Send on WhatsApp</a>`}<button class="btn" type="button" data-invdel="${esc(v.id)}">Remove</button></div></div></div>`}).join(""):`<p class="small muted">No codes yet.</p>`}</div></div>`;
-  h+=`<div class="card"><h2>Plan history</h2><p class="small muted" style="margin:-6px 0 6px">Every change to the plan, newest first. Only you can see this.</p>${HIST.length?HIST.map(x=>{const dd=DEF_DAYS.find(z=>z.d===x.day);return `<div class="hist"><div><b>${esc(x.name||"Someone")}</b> ${esc(x.what)}</div><span>${esc(dd?dd.w+" "+dd.d+" Dec":"")} · ${esc(when(x.ts))}</span></div>`}).join(""):`<p class="small muted">No changes yet.</p>`}</div>`;
+  {const ex=EX.length,mm=MEMS.length;h+=`<div class="card"><h2>Clean up</h2><p class="small muted" style="margin:-6px 0 6px">The plan was replaced with the new 6-day itinerary. If friends edited it after, you can reload it here. Trip expenses start on 9 Dec, so anything added before that is probably a test.</p>
+   <div class="sbtns"><button type="button" id="cuPlan">Reload the new itinerary</button>${ex?`<button type="button" class="bad" id="cuExp">Delete all ${ex} expense${ex>1?"s":""}</button>`:""}</div>
+   ${mm?`<p class="small muted" style="margin:8px 0 0">${mm} memor${mm>1?"ies are":"y is"} posted. Only the person who posted one can delete it.</p>`:""}</div>`}
+  h+=`<div class="card"><h2>Plan history</h2><p class="small muted" style="margin:-6px 0 6px">Every change to the plan, newest first. Only you can see this.</p>${HIST.length?HIST.map(x=>{const dd=DEF_DAYS.find(z=>z.d===x.day);return `<div class="hist"><div><b>${esc(x.name||"Someone")}</b> ${esc(x.what)}</div><span>${esc(dd?dd.w+" "+dd.d+" Dec":x.day==="all"?"All days":"")} · ${esc(when(x.ts))}</span></div>`}).join(""):`<p class="small muted">No changes yet.</p>`}</div>`;
   if(REQS.length)h+=`<div class="card"><h2>Waiting for approval</h2>${REQS.map(r=>`<div class="mem">${avatar(r.photo,r.name)}<div><b>${esc(r.name||"Someone")}</b><div class="sub">${esc(r.email||"")}</div><div class="mrow"><select data-rpid="${esc(r.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("")}</select><button class="btn map" type="button" data-approve="${esc(r.id)}">Approve</button><button class="btn" type="button" data-reject="${esc(r.id)}">Dismiss</button></div></div></div>`).join("")}</div>`;
   h+=`<div class="card"><h2>Members and permissions</h2>${MEMBERS.map(x=>{const self=x.id===me.uid;return `<div class="mem">${avatar(x.photo,x.name)}<div><b>${esc(x.name||nm(x.pid))}${x.role==="admin"?'<span class="badge admin">Admin</span>':""}</b><div class="sub">${esc(x.email||"Invite code")} · is <b>${esc(nm(x.pid))}</b></div>
    ${x.role==="admin"?`<div class="sub" style="margin-top:6px">Admins can do everything.</div>`:`<div class="mrow"><select data-mpid="${esc(x.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}" ${i===x.pid?"selected":""}>${esc(nm(i))}</option>`).join("")}</select></div>
@@ -704,6 +745,9 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
  }
  b.innerHTML=h;
  $("outBtn").onclick=()=>fb.signOut();
+ const arm=(el,label,go)=>{if(!el)return;el.onclick=()=>{if(el.dataset.arm!=="1"){el.dataset.arm="1";el.textContent=label;setTimeout(()=>{if(el.isConnected){el.dataset.arm="";renderSet()}},5000);return}el.disabled=true;go()}};
+ arm($("cuPlan"),"Tap again: replace all 6 days",()=>fb.replacePlan().then(()=>{toast("New itinerary loaded ✓");renderSet()},fail));
+ arm($("cuExp"),"Tap again to delete them all",()=>{const ids=EX.map(e=>e.id);fb.delAllExp(ids).then(()=>toast(ids.length+" expenses deleted ✓"),fail)});
  $("curSeg2").onclick=e=>{const x=e.target.closest("[data-cur]");if(x){setCur(x.dataset.cur);renderSet()}};
  $("saveMyName").onclick=()=>{const v=$("myName").value.trim();if(!v)return;S.names[p]=v;renderAllNames();fb.setMyName(p,v).then(()=>toast("Saved ✓"),fail)};
  if(!A)return;
@@ -795,6 +839,9 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
    ensureClaims:()=>{MEMBERS.forEach(m=>{if(m.pid&&!CLAIMS[m.pid])F.setDoc(D("claims",m.pid),{uid:m.id}).catch(()=>{})})},
    async claimAdmin(pid){const b=F.writeBatch(db);b.set(D("trip","admin"),{uid:me.uid});b.set(D("claims",pid),{uid:me.uid});b.set(D("members",me.uid),{role:"admin",pid,perms:{},...profile(),joined:Date.now()});await b.commit();
     const s=await F.getDoc(D("trip","settings"));if(!s.exists())await F.setDoc(D("trip","settings"),{names:S.names,rate:S.rate})},
+   replacePlan:async()=>{const b=F.writeBatch(db);const t=Date.now();DEF_DAYS.forEach(d=>b.set(D("plan",d.d),Object.assign(JSON.parse(JSON.stringify(d)),{lastBy:myName(),lastUid:me.uid,lastAt:t,lastWhat:"loaded the new itinerary"})));await b.commit();
+     await F.setDoc(D("planLog","l"+uid8()),{day:"all",what:"replaced the whole plan with the new itinerary",uid:me.uid,name:myName(),ts:t}).catch(()=>{})},
+   delAllExp:async ids=>{for(let i=0;i<ids.length;i+=400){const b=F.writeBatch(db);ids.slice(i,i+400).forEach(id=>b.delete(D("expenses",id)));await b.commit()}},
    updateDay:(d,fn)=>F.runTransaction(db,async tx=>{const ref=D("plan",d);const s=await tx.get(ref);const day=s.exists()?s.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));fn(day);tx.set(ref,day)}),
    moveStop:(from,to,id,idx,stampv)=>F.runTransaction(db,async tx=>{const ra=D("plan",from),rb=D("plan",to);const sa=await tx.get(ra),sb=from===to?sa:await tx.get(rb);
      const get=(s,d)=>s.exists()?s.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));const a=get(sa,from),b=from===to?a:get(sb,to);
@@ -820,13 +867,14 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
    delComment:async(id,cid)=>{const b=F.writeBatch(db);b.delete(D("memories",id,"comments",cid));b.update(D("memories",id),{cc:F.increment(-1)});await b.commit()}
   };
   U.getRedirectResult(auth).catch(err=>toast("Sign-in failed: "+err.message));
-  let subs=[],dataOn=false;
+  let subs=[],dataOn=false,replacing=false;
   const stopAll=()=>{subs.forEach(f=>f());subs=[];dataOn=false};
   function startData(){if(dataOn)return;dataOn=true;
    $("status").textContent="Loading…";const slow=setTimeout(()=>$("status").textContent="Still loading… check your internet connection.",10000);
    subs.push(F.onSnapshot(C("plan"),q=>{
      if(q.empty&&!q.metadata.fromCache){if(can("plan"))DEF_DAYS.forEach(d=>F.setDoc(D("plan",d.d),d).catch(()=>{}));return}
      if(q.empty)return;const got={};q.docs.forEach(s=>got[s.id]=s.data());
+     if(isAdmin()&&!q.metadata.fromCache&&!replacing&&DEF_DAYS.some(d=>!got[d.d]||got[d.d].ver!==PLAN_VER)){replacing=true;fb.replacePlan().then(()=>toast("New itinerary loaded ✓"),err=>{replacing=false;fail(err)})}
      DAYS=DEF_DAYS.map(d=>got[d.d]?Object.assign({},d,got[d.d],{stops:got[d.d].stops||[]}):JSON.parse(JSON.stringify(d)));ls.set("vn26plan",DAYS);
      if(!dragging&&!$("sheet").open)renderPlan()},()=>{}));
    subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people)&&v.people.length)IDS=v.people.slice()}renderMe();renderAllNames()},()=>{}));
