@@ -5,14 +5,19 @@ service cloud.firestore {
     function memberPath(uid) { return /databases/$(database)/documents/members/$(uid); }
     function isMember() { return signedIn() && exists(memberPath(request.auth.uid)); }
     function me() { return get(memberPath(request.auth.uid)).data; }
-    function isAdmin() { return isMember() && me().role == 'admin'; }
-    function can(p) { return isMember() && (me().role == 'admin' || me().perms.get(p, false) == true); }
+    // Zhi Hin's Google account (stored only as a SHA-256 hash) is always admin, so they can't get locked out.
+    function superAdmin() { return signedIn() && request.auth.token.get('email', '') is string
+      && request.auth.token.get('email_verified', false) == true
+      && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() == 'fe312a2e82791c6432fc22a9663d8c3cc44d7eab588034a3d90a188d971dc9a3'; }
+    function isAdmin() { return superAdmin() || (isMember() && me().role == 'admin'); }
+    function can(p) { return superAdmin() || (isMember() && (me().role == 'admin' || me().perms.get(p, false) == true)); }
     function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
 
     // Who the admin is. The first person to claim it becomes admin; it can't be changed from the site.
     match /trip/admin {
       allow get: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if superAdmin() && request.resource.data.uid == request.auth.uid;
     }
 
     // Names and exchange rate. Everyone can change only their own name; admin changes everything.
@@ -39,7 +44,7 @@ service cloud.firestore {
     }
 
     match /members/{uid} {
-      allow read: if isMember() || (signedIn() && request.auth.uid == uid);
+      allow read: if isAdmin() || isMember() || (signedIn() && request.auth.uid == uid);
       allow create: if isAdmin()
         || (signedIn() && request.auth.uid == uid && request.resource.data.role == 'admin'
             && getAfter(/databases/$(database)/documents/trip/admin).data.uid == uid)
@@ -76,7 +81,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid
         && getAfter(memberPath(request.auth.uid)).data.pid == pid);
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     match /plan/{day} {

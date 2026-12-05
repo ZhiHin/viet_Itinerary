@@ -487,6 +487,8 @@ document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{i
 /* ================= state ================= */
 let DAYS=ls.get("vn26plan",null)||JSON.parse(JSON.stringify(DEF_DAYS));
 let S={names:Object.fromEntries(IDS.map((id,i)=>[id,DEF_NAMES[i]])),rate:6200},EX=[],MEMS=[],MEMBERS=[],REQS=[],INVITES=[],HIST=[],GROUPS=[],CLAIMS={};let JOIN=ls.get("vn26join","");
+const ADMIN_H="fe312a2e82791c6432fc22a9663d8c3cc44d7eab588034a3d90a188d971dc9a3";let restoring=false;
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
 let me=null,M=null,adminUid=undefined,fb=null,CUR=ls.get("vn26cur","MYR"),MKT=ls.get("vn26mkt",null);
 const nm=id=>S.names[id]||id;
 const isAdmin=()=>!!(M&&M.role==="admin");
@@ -854,6 +856,14 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
      tx.set(D("claims",pid),{uid:u.uid});
      tx.set(D("members",u.uid),{role:"member",pid,perms,group:code,name,email:"",photo:"",joined:Date.now()})});
     return pid},
+   async restoreAdmin(){const u=auth.currentUser;
+    const [a,st]=await Promise.all([F.getDoc(D("trip","admin")),F.getDoc(D("trip","settings"))]);const sv=st.exists()?st.data():{};
+    const old=a.exists()?a.data().uid:null;let pid=null;
+    if(old&&old!==u.uid){const om=await F.getDoc(D("members",old)).catch(()=>null);if(om&&om.exists())pid=om.data().pid}
+    const ppl=Array.isArray(sv.people)&&sv.people.length?sv.people:IDS;
+    if(!pid)pid=ppl.find(i=>/zhi\s*hin/i.test((sv.names||{})[i]||""))||ppl[0]||"p1";
+    const b=F.writeBatch(db);b.set(D("trip","admin"),{uid:u.uid});b.set(D("members",u.uid),{role:"admin",pid,perms:{},...profile(),joined:Date.now()});b.set(D("claims",pid),{uid:u.uid});
+    if(old&&old!==u.uid)b.delete(D("members",old));await b.commit()},
    mkGroup:async(code,perms)=>{const b=F.writeBatch(db);GROUPS.filter(g=>g.active).forEach(g=>b.update(D("groupInvites",g.id),{active:false}));b.set(D("groupInvites",code),{active:true,perms,ts:Date.now()});await b.commit()},
    offGroup:id=>F.updateDoc(D("groupInvites",id),{active:false}),
    freeName:async pid=>{const b=F.writeBatch(db);b.delete(D("claims",pid));MEMBERS.filter(m=>m.pid===pid&&m.role!=="admin").forEach(m=>b.delete(D("members",m.id)));await b.commit()},
@@ -914,14 +924,15 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
     subs.push(F.onSnapshot(C("invites"),q=>{INVITES=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
    }}
   let mUnsub=null,reqSent=null;
-  U.onAuthStateChanged(auth,u=>{me=u;M=null;authState="ready";accessErr="";if(mUnsub){mUnsub();mUnsub=null}stopAll();EX=[];MEMS=[];
+  U.onAuthStateChanged(auth,u=>{me=u;M=null;restoring=false;authState="ready";accessErr="";if(mUnsub){mUnsub();mUnsub=null}stopAll();EX=[];MEMS=[];
    if(!u){adminUid=undefined;memberState="";refreshAll();return}
    memberState="checking";refreshAll();
    F.getDoc(D("trip","admin")).then(a=>{adminUid=a.exists()?a.data().uid:null;safeSet()},()=>{adminUid=undefined});
    mUnsub=F.onSnapshot(D("members",u.uid),s=>{memberState="done";accessErr="";const was=M&&M.role+JSON.stringify(M.perms)+M.pid;M=s.exists()?s.data():null;
      if(M){if(u.email&&(M.email!==u.email||M.photo!==(u.photoURL||"")))F.updateDoc(D("members",u.uid),profile()).catch(()=>{});
       const now=M.role+JSON.stringify(M.perms)+M.pid;if(was&&was!==now){stopAll()}startData()}
-     else{stopAll();const code=ls.get("vn26invite","");if(code&&!redeem.busy)redeem(code)}
+     else{stopAll();if(u.email&&!restoring){restoring=true;sha(u.email.trim().toLowerCase()).then(h=>{if(h===ADMIN_H)return fb.restoreAdmin().then(()=>toast("Welcome back, admin ✓"))}).catch(err=>{restoring=false;toast("Couldn’t restore admin: "+(err.code||err.message))})}
+      const code=ls.get("vn26invite","");if(code&&!redeem.busy)redeem(code)}
      refreshAll()},err=>{M=null;memberState="done";accessErr=err.code||err.message;refreshAll()});
   });
  }catch(err){authState="failed";accessErr=err.message||String(err);renderMe();$("status").textContent="Couldn't load sync ("+(err.message||err)+"). The plan still works offline.";}
