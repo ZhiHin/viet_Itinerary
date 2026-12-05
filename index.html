@@ -152,8 +152,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .grip{position:absolute;top:4px;right:2px;z-index:1;border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .grip svg{width:20px;height:20px}
 .sc{position:relative}.sc.hasgrip{padding-right:42px}
-.stop.opt .sc{background:#f7f9fc;box-shadow:none;border:1.5px dashed #c6d2e3}.stop.opt .sc h3{color:#3d4f68}
-.tag.opt{background:#e6eef9;color:#2f5a96}
+.stop.optl .sc{background:#f7f9fc;box-shadow:none;border:1.5px dashed #c6d2e3}.stop.optl .sc h3{color:#3d4f68}
+.tagq{margin-top:8px}.tagq .opt{min-height:36px;padding:6px 12px;font-size:14px}
+.tag.ok{background:#dff3e8;color:#17663f}
+.tag.optl{background:#e6eef9;color:#2f5a96}
 .optrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:15px}.optrow input{width:22px;height:22px;margin:0;accent-color:var(--teal)}
 .sortable-ghost .sc{outline:2px dashed var(--teal);opacity:.5}
 .sortable-chosen .sc{box-shadow:0 10px 30px rgba(0,0,0,.2)}
@@ -303,7 +305,8 @@ main{padding-bottom:64px}
  <p class="small muted" style="margin:0" id="sSub"></p>
  <label for="sTm">Time</label><input id="sTm" placeholder="13:00–14:00" maxlength="30">
  <label for="sW">What</label><input id="sW" placeholder="Lunch at Ăn Thôi" maxlength="80" required>
- <label class="optrow"><input type="checkbox" id="sO"> Optional: only if there’s time</label>
+ <label for="sT">Label</label><input id="sT" placeholder="e.g. Booked, Book first" maxlength="24">
+ <div class="opts tagq" id="sTq"><button type="button" class="opt" data-tq="Booked">✅ Booked</button><button type="button" class="opt" data-tq="Book first">Book first</button><button type="button" class="opt" data-tq="Optional">Optional</button><button type="button" class="opt" data-tq="">No label</button></div>
  <label for="sN">Notes</label><textarea id="sN" maxlength="400" placeholder="Address, what to order, tips"></textarea>
  <label for="sL">Google Maps link (optional)</label><input id="sL" placeholder="Paste a link copied from Google Maps" maxlength="500" inputmode="url">
  <p class="small muted" style="margin:4px 0 0">In Google Maps tap Share → Copy link, then paste it here. It’s used instead of the search below.</p>
@@ -521,11 +524,11 @@ function renderPlan(force){
   return `<article class="day" id="d${esc(d.d)}">
   <div class="cover">${imgTag("",d.img)}<span class="city">${esc(d.c)}</span>${done?`<span class="prog">${done}/${d.stops.length} done</span>`:""}<div class="cap"><div class="when">${esc(d.w)} ${esc(d.d)} Dec</div><h2>${esc(d.t)}</h2></div></div>
   ${d.g?`<p class="goal">${esc(d.g)}</p>`:""}${d.lastAt?`<p class="last">✎ Last change: <b>${esc(d.lastBy||"Someone")}</b> · ${esc(when(d.lastAt))}</p>`:""}
-  <ol class="tl${d.stops.length?"":" empty"}" data-day="${esc(d.d)}">${d.stops.map(s=>`<li class="stop${s.done?" done":""}${s.tag==="Optional"?" opt":""}" data-id="${esc(s.id)}">
+  <ol class="tl${d.stops.length?"":" empty"}" data-day="${esc(d.d)}">${d.stops.map(s=>`<li class="stop${s.done?" done":""}${s.tag==="Optional"?" optl":""}" data-id="${esc(s.id)}">
    <button type="button" class="ck" data-tick="${esc(d.d)}|${esc(s.id)}" aria-label="${s.done?"Mark not done":"Mark done"}: ${esc(s.w)}" aria-pressed="${!!s.done}">${CHECK}</button>
    <div class="sc${ed?" hasgrip":""}">${s.tm?`<span class="tm">${esc(s.tm)}</span>`:"<span></span>"}${ed?`<button type="button" class="grip" aria-label="Drag to move ${esc(s.w)}">${GRIP}</button>`:""}<h3>${esc(s.w)}</h3>${s.n?`<p>${esc(s.n)}</p>`:""}
     ${s.p?imgTag("thumb",okUrl(s.p)?"":s.p,okUrl(s.p)?s.p:""):""}
-    <div class="acts">${s.tag?`<span class="tag${s.tag==="Optional"?" opt":""}">${esc(s.tag)}</span>`:""}${(okMap(s.ml)||s.q)?`<a class="btn map" href="${esc(okMap(s.ml)?s.ml:MAP(s.q))}" target="_blank" rel="noopener">📍 Map</a>`:""}${ed?`<button type="button" class="btn" data-edit="${esc(d.d)}|${esc(s.id)}">✎ Edit</button>`:""}</div>
+    <div class="acts">${s.tag?`<span class="tag${s.tag==="Optional"?" optl":/^booked/i.test(s.tag)?" ok":""}">${esc(s.tag)}</span>`:""}${(okMap(s.ml)||s.q)?`<a class="btn map" href="${esc(okMap(s.ml)?s.ml:MAP(s.q))}" target="_blank" rel="noopener">📍 Map</a>`:""}${ed?`<button type="button" class="btn" data-edit="${esc(d.d)}|${esc(s.id)}">✎ Edit</button>`:""}</div>
    </div></li>`).join("")}</ol>
   ${ed?`<button type="button" class="add" data-addstop="${esc(d.d)}">+ Add a stop</button>`:""}</article>`}).join("");
  const L=DAYS.filter(d=>d.lastAt).sort((a,b)=>b.lastAt-a.lastAt)[0];$("lastAll").hidden=!L;
@@ -566,19 +569,20 @@ $("days").onclick=e=>{
 let editing=null;
 function openSheet(d,id){const day=dayOf(d),s=id?day.stops.find(x=>x.id===id):null;editing={d,id};
  $("sTitle").textContent=s?"Edit stop":"Add a stop";$("sSub").textContent=`${day.w} ${day.d} Dec · ${day.c}`;
- $("sTm").value=s?s.tm:"";$("sW").value=s?s.w:"";$("sN").value=s?s.n:"";$("sQ").value=s?s.q:"";$("sL").value=s&&s.ml?s.ml:"";$("sP").value=s&&okUrl(s.p)?s.p:"";$("sO").checked=!!(s&&s.tag==="Optional");
+ $("sTm").value=s?s.tm:"";$("sW").value=s?s.w:"";$("sN").value=s?s.n:"";$("sQ").value=s?s.q:"";$("sL").value=s&&s.ml?s.ml:"";$("sP").value=s&&okUrl(s.p)?s.p:"";$("sT").value=s&&s.tag?s.tag:"";
  $("sDel").hidden=!s;$("sheet").showModal()}
 function sortKey(tm){const m=/(\d{1,2}):(\d{2})/.exec(tm||"");if(m)return +m[1]*60+ +m[2];const w=(tm||"").toLowerCase();return w.startsWith("morn")?420:w.startsWith("afternoon")?900:w.startsWith("even")?1080:(w.startsWith("late")||w.endsWith("+"))?1380:w==="after"?1400:700}
-$("sf").onsubmit=e=>{e.preventDefault();const {d,id}=editing;const v={tm:$("sTm").value.trim(),w:$("sW").value.trim(),n:$("sN").value.trim(),q:$("sQ").value.trim(),ml:$("sL").value.trim(),opt:$("sO").checked,pUrl:$("sP").value.trim()};
+$("sf").onsubmit=e=>{e.preventDefault();const {d,id}=editing;const v={tm:$("sTm").value.trim(),w:$("sW").value.trim(),n:$("sN").value.trim(),q:$("sQ").value.trim(),ml:$("sL").value.trim(),tag:$("sT").value.trim(),pUrl:$("sP").value.trim()};
  if(!v.w){$("sW").focus();return}if(v.ml&&!okMap(v.ml)){toast("That doesn’t look like a Google Maps link");$("sL").focus();return}if(v.pUrl&&!okUrl(v.pUrl)){toast("Photo link must start with https://");return}
  $("sheet").close();
  const prev=id&&dayOf(d).stops.find(x=>x.id===id);let what;
- if(!prev)what=`added “${v.w}”${v.tm?" at "+v.tm:""}`;else{const ch=[];if(prev.w!==v.w)ch.push(`title “${prev.w}” → “${v.w}”`);if(prev.tm!==v.tm)ch.push(`time ${prev.tm||"none"} → ${v.tm||"none"}`);if(prev.n!==v.n)ch.push("notes");if(prev.q!==v.q)ch.push("map search");if((prev.ml||"")!==v.ml)ch.push("map link");if((okUrl(prev.p)?prev.p:"")!==v.pUrl)ch.push("photo");if((prev.tag==="Optional")!==v.opt)ch.push(v.opt?"marked optional":"no longer optional");
+ if(!prev)what=`added “${v.w}”${v.tm?" at "+v.tm:""}`;else{const ch=[];if(prev.w!==v.w)ch.push(`title “${prev.w}” → “${v.w}”`);if(prev.tm!==v.tm)ch.push(`time ${prev.tm||"none"} → ${v.tm||"none"}`);if(prev.n!==v.n)ch.push("notes");if(prev.q!==v.q)ch.push("map search");if((prev.ml||"")!==v.ml)ch.push("map link");if((okUrl(prev.p)?prev.p:"")!==v.pUrl)ch.push("photo");if((prev.tag||"")!==v.tag)ch.push(v.tag?`label → ${v.tag}`:"label removed");
   if(!ch.length){toast("No changes");return}what=`edited “${v.w}”: ${ch.join(", ")}`}
  changeDay(d,day=>{let s=id&&day.stops.find(x=>x.id===id);
   if(!s){s={id:"s"+uid8(),done:false,tag:"",p:""};const k=sortKey(v.tm);let at=day.stops.findIndex(x=>sortKey(x.tm)>k);day.stops.splice(at<0?day.stops.length:at,0,s)}
-  s.tm=v.tm;s.w=v.w;s.n=v.n;s.q=v.q;s.ml=v.ml;if(v.opt)s.tag="Optional";else if(s.tag==="Optional")s.tag="";if(v.pUrl)s.p=v.pUrl;else if(okUrl(s.p))s.p=""},what);
+  s.tm=v.tm;s.w=v.w;s.n=v.n;s.q=v.q;s.ml=v.ml;s.tag=v.tag;if(v.pUrl)s.p=v.pUrl;else if(okUrl(s.p))s.p=""},what);
  toast(id?"Saved":"Stop added")};
+$("sTq").onclick=e=>{const b=e.target.closest("[data-tq]");if(b)$("sT").value=b.dataset.tq};
 $("sDel").onclick=()=>{const {d,id}=editing;const day=dayOf(d);const i=day.stops.findIndex(x=>x.id===id);if(i<0)return;const old=day.stops[i];$("sheet").close();
  changeDay(d,day=>{day.stops=day.stops.filter(x=>x.id!==id)},`deleted “${old.w}”`);
  toast("Stop deleted",()=>changeDay(d,day=>{if(!day.stops.some(x=>x.id===old.id))day.stops.splice(Math.min(i,day.stops.length),0,old)},`restored “${old.w}”`))};
