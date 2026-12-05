@@ -745,8 +745,15 @@ function renderMoneyView(){$("curSeg").querySelectorAll("button").forEach(b=>b.s
 $("fab").onclick=()=>{if(!$("v-money").hidden)openExp(null);else openPost()};
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;show(b.dataset.v);const top=$("hero").offsetHeight-10;if(scrollY>top||b.dataset.v==="plan")scrollTo({top:b.dataset.v==="plan"?0:top})};
 $("meBtn").onclick=()=>show("set");
-function renderMe(){const b=$("meBtn");if(me){const n=(M?nm(M.pid):(me.displayName||"Guest")).split(" ")[0];b.innerHTML=avatar(me.photoURL,n)+`<span>${esc(n)}</span>`}else b.innerHTML=`<span class="av">G</span><span>Sign in</span>`;
- $("planNote").hidden=!!M;if(!M){$("planNoteTx").innerHTML="";const s=document.createElement("span");s.textContent=me?"Waiting for Zhi Hin to let you in. Showing the default plan. ":"Sign in to see the live plan, tick off stops and edit together. ";const a=document.createElement("button");a.className="lnk";a.type="button";a.textContent=me?"Settings":"Sign in";a.onclick=()=>show("set");$("planNoteTx").append(s,a)}}
+let authState="loading",accessErr="";
+function renderMe(){const b=$("meBtn");if(authState==="loading"&&!me){b.innerHTML=`<span class="av">…</span><span>Loading</span>`}else if(me){const n=(M?nm(M.pid):(me.displayName||"Guest")).split(" ")[0];b.innerHTML=avatar(me.photoURL,n)+`<span>${esc(n)}</span>`}else b.innerHTML=`<span class="av">G</span><span>Sign in</span>`;
+ const msg=M?"":authState==="loading"?"Checking your account…":authState==="failed"?"Couldn't connect ("+accessErr+"). Showing the saved plan. Check your internet and reload.":
+  !me?"You're not signed in on this browser. Open the group invite link, or sign in from Settings. Showing the default plan.":
+  accessErr?"Signed in, but couldn't check your access ("+accessErr+"). Try reloading.":
+  memberState==="checking"?"Checking your access…":"This login isn't part of the trip yet. Open the group invite link to pick your name.";
+ $("planNote").hidden=!msg;if(msg){$("planNoteTx").innerHTML="";const s=document.createElement("span");s.textContent=msg+" ";$("planNoteTx").append(s);
+  if(authState!=="loading"&&memberState!=="checking"){const a=document.createElement("button");a.className="lnk";a.type="button";a.textContent="Settings";a.onclick=()=>show("set");$("planNoteTx").append(a)}}}
+let memberState="";
 function refreshAll(){renderMe();renderPlan();const v=["plan","mem","money","set"].find(k=>!$("v-"+k).hidden);show(v)}
 
 /* ================= first paint ================= */
@@ -831,16 +838,17 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
     subs.push(F.onSnapshot(C("invites"),q=>{INVITES=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
    }}
   let mUnsub=null,reqSent=null;
-  U.onAuthStateChanged(auth,async u=>{me=u;M=null;if(mUnsub){mUnsub();mUnsub=null}stopAll();EX=[];MEMS=[];
-   if(!u){adminUid=undefined;refreshAll();return}
-   try{const a=await F.getDoc(D("trip","admin"));adminUid=a.exists()?a.data().uid:null}catch(_){adminUid=undefined}
-   mUnsub=F.onSnapshot(D("members",u.uid),s=>{const was=M&&M.role+JSON.stringify(M.perms)+M.pid;M=s.exists()?s.data():null;
+  U.onAuthStateChanged(auth,u=>{me=u;M=null;authState="ready";accessErr="";if(mUnsub){mUnsub();mUnsub=null}stopAll();EX=[];MEMS=[];
+   if(!u){adminUid=undefined;memberState="";refreshAll();return}
+   memberState="checking";refreshAll();
+   F.getDoc(D("trip","admin")).then(a=>{adminUid=a.exists()?a.data().uid:null;safeSet()},()=>{adminUid=undefined});
+   mUnsub=F.onSnapshot(D("members",u.uid),s=>{memberState="done";accessErr="";const was=M&&M.role+JSON.stringify(M.perms)+M.pid;M=s.exists()?s.data():null;
      if(M){if(u.email&&(M.email!==u.email||M.photo!==(u.photoURL||"")))F.updateDoc(D("members",u.uid),profile()).catch(()=>{});
       const now=M.role+JSON.stringify(M.perms)+M.pid;if(was&&was!==now){stopAll()}startData()}
      else{stopAll();const code=ls.get("vn26invite","");if(code&&!redeem.busy)redeem(code)}
-     refreshAll()},()=>{M=null;refreshAll()});
+     refreshAll()},err=>{M=null;memberState="done";accessErr=err.code||err.message;refreshAll()});
   });
- }catch(err){$("status").textContent="Couldn't load sync ("+(err.message||err)+"). The plan still works offline.";}
+ }catch(err){authState="failed";accessErr=err.message||String(err);renderMe();$("status").textContent="Couldn't load sync ("+(err.message||err)+"). The plan still works offline.";}
 })();
 }
 </script>
