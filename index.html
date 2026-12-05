@@ -460,7 +460,7 @@ const RAW=[
 const PLAN_VER="2026-12-05-v2";
 const DEF_DAYS=RAW.map(d=>({d:d.d,w:d.w,c:d.c,t:d.t,g:d.g,img:d.img,ver:PLAN_VER,stops:d.s.map(([tm,w,n,q,tag,p,ml],i)=>({id:"s"+d.d+"_"+i,tm,w,n:n||"",q:q||"",tag:tag||"",p:p||"",ml:ml?G(ml):"",done:false}))}));
 const CATS=["Grab","Food","Hotel","Tickets","Flight","Nails/Spa","Shopping","Other"];
-let IDS=["p1","p2","p3","p4","p5","p6"];const DEF_NAMES=["Boy 1","Boy 2","Boy 3","Girl 1","Girl 2","Girl 3"];
+let IDS=[];const PLACEHOLDER=/^(boy|girl) \d$/i;
 const PERMS=[["plan","Edit plan"],["expAdd","Add expenses"],["expEditAll","Edit everyone's expenses"],["memories","Post memories"]];
 const DEF_PERMS={plan:true,expAdd:true,expEditAll:false,memories:true};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -486,11 +486,11 @@ document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{i
 
 /* ================= state ================= */
 let DAYS=ls.get("vn26plan",null)||JSON.parse(JSON.stringify(DEF_DAYS));
-let S={names:Object.fromEntries(IDS.map((id,i)=>[id,DEF_NAMES[i]])),rate:6200},EX=[],MEMS=[],MEMBERS=[],REQS=[],INVITES=[],HIST=[],GROUPS=[],CLAIMS={};let JOIN=ls.get("vn26join","");
+let S={names:{},rate:6200},EX=[],MEMS=[],MEMBERS=[],REQS=[],INVITES=[],HIST=[],GROUPS=[],CLAIMS={};let JOIN=ls.get("vn26join","");
 const ADMIN_H="fe312a2e82791c6432fc22a9663d8c3cc44d7eab588034a3d90a188d971dc9a3";let restoring=false;
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
 let me=null,M=null,adminUid=undefined,fb=null,CUR=ls.get("vn26cur","MYR"),MKT=ls.get("vn26mkt",null);
-const nm=id=>S.names[id]||id;
+const nm=id=>S.names[id]||"Someone";
 const isAdmin=()=>!!(M&&M.role==="admin");
 const can=p=>!!(M&&(M.role==="admin"||(M.perms&&M.perms[p])));
 const myPid=()=>M&&M.pid;
@@ -637,7 +637,7 @@ const today=()=>{const t=new Date();return t.getFullYear()===2026&&t.getMonth()=
 function renderSplit(){$("payer").innerHTML=IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join("");
  $("split").innerHTML=IDS.map(id=>`<button type="button" class="opt" data-id="${id}" aria-pressed="${split.has(id)}">${esc(nm(id))}</button>`).join("")}
 $("split").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const id=b.dataset.id;split.has(id)?split.delete(id):split.add(id);b.setAttribute("aria-pressed",split.has(id));convHint()};
-$("all").onclick=()=>{split=new Set(split.size<IDS.length?IDS:[]);renderSplit();$("payer").value=editExp?editExp.payer:(myPid()||"p1");convHint()};
+$("all").onclick=()=>{split=new Set(split.size<IDS.length?IDS:[]);renderSplit();$("payer").value=editExp?editExp.payer:(myPid()||IDS[0]||"");convHint()};
 function convHint(){const v=parseFloat(($("amt").value||"").replace(/,/g,""));if(!v){$("conv").textContent="";return}
  const vnd=$("cur").value==="MYR"?v*S.rate:v;$("conv").textContent=`= ${money(vnd)} · ${money2(vnd)}`+(split.size?` · ${money(vnd/split.size)} each for ${split.size}`:"")}
 $("amt").oninput=convHint;$("cur").onchange=convHint;
@@ -645,7 +645,7 @@ function openExp(e){if(needMember(e?null:"expAdd"))return;if(e&&!canEditExp(e)){
  editExp=e||null;split=new Set(e?e.split:IDS);renderSplit();
  $("eTitle").textContent=e?"Edit expense":"Add an expense";$("eSave").textContent=e?"Save":"Add";$("eDel").hidden=!e;
  setCat(e?e.cat:"Grab");$("desc").value=e?e.desc:"";$("amt").value=e?e.amt:"";$("cur").value=e?e.cur:(CUR==="MYR"?"VND":"VND");
- $("payer").value=e?e.payer:(myPid()||"p1");$("day").value=e?e.day:today();convHint();$("esheet").showModal()}
+ $("payer").value=e?e.payer:(myPid()||IDS[0]||"");$("day").value=e?e.day:today();convHint();$("esheet").showModal()}
 $("ef").onsubmit=e=>{e.preventDefault();
  const amt=parseFloat($("amt").value.replace(/,/g,""));if(!(amt>0)){toast("Enter an amount above 0");return}if(!split.size){toast("Pick who shares it");return}
  const base={desc:$("desc").value.trim()||cat,amt,cur:$("cur").value,payer:$("payer").value,split:IDS.filter(i=>split.has(i)),cat,day:$("day").value};
@@ -730,7 +730,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
   <p class="small muted" style="margin:4px 0 0">${MKT?`Today's market rate: 1 RM = ${Math.round(MKT.rate).toLocaleString("en-US")} ₫ (updated ${esc(MKT.date)}). Only the rate in use counts in the Money tab.`:"Loading today's market rate…"}</p>
   ${A?`<label for="rateIn">Set the rate in use</label><div class="join" style="margin-top:0"><input id="rateIn" inputmode="decimal" value="${esc(S.rate)}" style="text-transform:none;letter-spacing:0"><button type="button" id="saveRate">Save</button></div>${MKT?`<button class="lnk" type="button" id="useMkt">Use today's market rate (${Math.round(MKT.rate)})</button>`:""}`:""}</div>`;
  if(A){
-  h+=`<div class="card"><h2>People in the trip</h2><p class="small muted" style="margin:-6px 0 0">These names show everywhere. Each person can also change their own.</p>${IDS.map((i,n)=>`<label for="pn-${i}">Person ${n+1}</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="pn-${i}" maxlength="20" value="${esc(nm(i))}" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" class="btn" data-prm="${i}" style="background:var(--bg);color:var(--bad);border:1px solid var(--line)">Remove</button></div>`).join("")}
+  h+=`<div class="card"><h2>People in the trip</h2><p class="small muted" style="margin:-6px 0 0">These names show everywhere. Each person can also change their own.</p>${IDS.map((i,n)=>`<label for="pn-${i}">Person ${n+1}</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="pn-${i}" maxlength="20" value="${esc(nm(i))}" style="text-transform:none;letter-spacing:0;font-weight:500">${i===p?`<span class="badge admin" style="align-self:center">You</span>`:`<button type="button" class="btn" data-prm="${i}" style="background:var(--bg);color:var(--bad);border:1px solid var(--line)">Remove</button>`}</div>`).join("")}
    <label for="pnNew">Add a person</label><div class="join" style="margin-top:0"><input id="pnNew" maxlength="20" placeholder="Name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="addPerson">Add</button></div>
    <button class="go" type="button" id="saveNames">Save names</button><p class="small muted" style="margin:10px 0 0">Friends add themselves when they open the group link.</p></div>`;
   {const g=GROUPS.find(x=>x.active);const link=g?location.origin+location.pathname+"?join="+g.id:"";
@@ -899,6 +899,13 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
   };
   U.getRedirectResult(auth).catch(err=>toast("Sign-in failed: "+err.message));
   let subs=[],dataOn=false,replacing=false,SV=null,gotE=false,gotMem=false,cleaning=false;
+  let fixingS=false;
+  function fixSettings(v){if(!isAdmin()||!M||!M.pid||fixingS)return;const ppl=v&&Array.isArray(v.people)?v.people:[],names=(v&&v.names)||{};
+   const bad=ppl.filter(i=>i!==M.pid&&PLACEHOLDER.test(names[i]||""));const myN=names[M.pid];
+   if(v&&ppl.includes(M.pid)&&myN&&!PLACEHOLDER.test(myN)&&!bad.length)return;
+   fixingS=true;const nn={...names,[M.pid]:myN&&!PLACEHOLDER.test(myN)?myN:"Zhi Hin"};bad.forEach(i=>delete nn[i]);
+   const np=[M.pid,...ppl.filter(i=>i!==M.pid&&!bad.includes(i))];
+   F.setDoc(D("trip","settings"),{...(v||{}),people:np,names:nn,rate:v&&v.rate>0?v.rate:S.rate,presetCleaned:Date.now()}).then(()=>{fixingS=false},()=>{fixingS=false})}
   function autoClean(){if(!isAdmin()||!SV||!gotE||!gotMem||SV.presetCleaned||cleaning||!Array.isArray(SV.people))return;
    const keep=SV.people.filter(i=>i===M.pid||MEMBERS.some(m=>m.pid===i)||EX.some(e=>e.payer===i||(e.split||[]).includes(i)));
    cleaning=true;F.updateDoc(D("trip","settings"),{people:keep,presetCleaned:Date.now()}).then(()=>{const n=SV.people.length-keep.length;if(n)toast(n+" unused names removed ✓")},()=>{cleaning=false})}
@@ -911,7 +918,7 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
      if(isAdmin()&&!q.metadata.fromCache&&!replacing&&DEF_DAYS.some(d=>!got[d.d]||got[d.d].ver!==PLAN_VER)){replacing=true;fb.replacePlan().then(()=>toast("New itinerary loaded ✓"),err=>{replacing=false;fail(err)})}
      DAYS=DEF_DAYS.map(d=>got[d.d]?Object.assign({},d,got[d.d],{stops:got[d.d].stops||[]}):JSON.parse(JSON.stringify(d)));ls.set("vn26plan",DAYS);
      if(!dragging&&!$("sheet").open)renderPlan()},()=>{}));
-   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people)&&v.people.length)IDS=v.people.slice()}SV=v;autoClean();if(isAdmin()&&!(v&&Array.isArray(v.people)&&v.people.length))fb.setPeople(IDS,S.names).catch(()=>{});renderMe();renderAllNames()},()=>{}));
+   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people))IDS=v.people.slice()}SV=v;fixSettings(v);autoClean();renderMe();renderAllNames()},()=>{}));
    subs.push(F.onSnapshot(C("expenses"),q=>{clearTimeout(slow);EX=q.docs.map(s=>Object.assign({id:s.id},s.data(),{amt:+s.data().amt}));if(!q.metadata.fromCache){gotE=true;autoClean()}renderMoney();
      $("status").textContent=q.metadata.fromCache?"Offline: showing the last copy. Changes sync when you're back online.":""},err=>{clearTimeout(slow);$("status").textContent="Can't load expenses: "+err.message}));
    subs.push(F.onSnapshot(F.query(C("memories"),F.orderBy("ts","desc")),q=>{MEMS=q.docs.map(s=>({id:s.id,...s.data()}));if(!$("v-mem").hidden)renderMems()},()=>{}));
