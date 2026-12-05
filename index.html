@@ -2,384 +2,536 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e5a52">
 <title>Vietnam Trip 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm group-trip poster that is also a working money tool
-   IDEA: a Hoi An lantern street; each day is a lantern on the string
-   PICTURE: lantern string + DAD to SGN flight arc in the header band
-   COLOUR and TYPE: Hoi An wall yellow, lantern red accent, river teal; Be Vietnam Pro
-   LAYOUT: one column, sticky tab bar (Plan / Money), phone first */
 :root{color-scheme:light dark;
---bg:light-dark(#fffaf0,#14110d);--ink:light-dark(#22180f,#f6ecdc);--mute:light-dark(#6d5d4b,#b9a993);
---wall:light-dark(#f4c64f,#3a2c10);--red:light-dark(#c4122f,#ff5a6e);--teal:light-dark(#0f5e63,#5cc3c6);
---card:light-dark(#ffffff,#1f1a14);--line:light-dark(#eadfca,#3a3127);--ok:light-dark(#0f7a43,#5fd39a)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:760px;margin:0 auto}
-header{background:var(--wall);padding-bottom:8px;color:#22180f}
-h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:800}
-h2{font-size:24px;line-height:1.15;margin:0 0 12px}
-.sub{margin:0;font-weight:600}.mute{color:var(--mute)}.small{font-size:13px}
-svg.hero{display:block;width:100%;height:auto;margin-top:10px}
-nav.tabs{position:sticky;top:0;z-index:5;display:flex;background:var(--bg);border-bottom:1px solid var(--line)}
-nav.tabs a{flex:1;text-align:center;padding:14px 8px;font-weight:800;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent}
-nav.tabs a[aria-current=page]{color:var(--red);border-color:var(--red)}
-.jump{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scroll-snap-type:x mandatory}
-.jump a{flex:none;scroll-snap-align:start;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.2;text-align:center}
-.jump a b{display:block;font-size:20px;color:var(--red)}
-.note{background:light-dark(#fff3cd,#3a2f10);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 16px}
-.day{padding:22px 0 8px;border-top:2px solid var(--line);scroll-margin-top:60px}
-.dh{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}
-.dd{text-align:center;line-height:1.1}.dd b{display:block;font-size:34px;color:var(--red)}.dd span{font-size:13px;color:var(--mute)}
-.city{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--teal);color:#fff}
-.day h3{margin:4px 0 0;font-size:20px;line-height:1.2}
-.goal{font-size:15px;margin:0 0 8px;color:var(--mute)}
-.slot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.slot:last-child{border:0}
-.tm{font-weight:800;font-size:14px;white-space:nowrap;color:var(--teal);padding-top:2px}
-.slot b{display:block;line-height:1.3}.slot p{margin:3px 0 0;font-size:14px;color:var(--mute)}
-.map{display:inline-block;margin-top:4px;font-size:14px;font-weight:600;color:var(--teal)}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--wall);color:#22180f;margin:4px 6px 0 0}
-.tag.warn{background:light-dark(#fde2e5,#4a1a20);color:var(--red)}
-.ck{list-style:none;padding:0;margin:0}.ck li{padding:10px 0;border-bottom:1px solid var(--line)}.ck li b{display:block}
-section[hidden]{display:none}
-.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:clamp(22px,6vw,30px);white-space:nowrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
-label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+--bg:light-dark(#f5f2ec,#101615);--card:light-dark(#fff,#18211f);--ink:light-dark(#1b2725,#eef3f1);--mute:light-dark(#66736f,#9db0ab);
+--line:light-dark(#e7e2d8,#26322f);--teal:light-dark(#0e5a52,#5cc8b4);--teal2:light-dark(#e2f0ec,#16302b);
+--acc:light-dark(#e2552c,#ff7d55);--gold:#f2b33d;--ok:light-dark(#11825a,#53d39b);--bad:light-dark(#d23a3a,#ff7272);
+--sh:0 1px 2px rgba(20,30,28,.06),0 6px 20px rgba(20,30,28,.07);--r:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--teal)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mute)}.small{font-size:13px}
+/* hero */
+.hero{position:relative;color:#fff;min-height:330px;display:flex;align-items:flex-end;background:#0e5a52 center/cover no-repeat;padding-top:env(safe-area-inset-top)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,30,27,.25) 0%,rgba(6,30,27,.15) 40%,rgba(6,30,27,.85) 100%)}
+.hero .wrap{position:relative;width:100%;padding-bottom:22px}
+.top{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;left:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.brand{font-weight:800;letter-spacing:.02em;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.me{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:6px 12px 6px 6px;font-size:14px;font-weight:600;min-height:40px}
+.me img,.me .av{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--teal);display:grid;place-items:center;font-weight:800}
+.hero h1{font-size:clamp(34px,9vw,52px);line-height:1.02;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.hero p{margin:0;opacity:.95}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.hot{background:var(--gold);border-color:var(--gold);color:#2a1d05}
+/* sticky day chips */
+.chips{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.chips .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.chips .wrap::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 12px;text-align:center;line-height:1.15;font-size:12px;color:var(--mute);min-width:56px}
+.chip b{display:block;font-size:18px;color:var(--ink)}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}.chip.on b{color:#fff}
+/* sections */
+.view[hidden]{display:none}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--teal2);border-radius:14px;padding:12px 14px;margin:16px 0;font-size:14px}
+.banner button{margin-left:auto;flex:none}
+.day{margin:22px 0 8px;scroll-margin-top:72px}
+.cover{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;max-height:280px;width:100%;background:linear-gradient(135deg,#0e5a52,#3a8c7e 55%,#f2b33d);box-shadow:var(--sh)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.cover img.in{opacity:1}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72))}
+.cover .cap{position:absolute;left:16px;right:16px;bottom:14px;color:#fff;z-index:1}
+.cover .when{font-size:13px;font-weight:600;opacity:.95}
+.cover h2{margin:2px 0 0;font-size:clamp(21px,5.5vw,28px);line-height:1.15;font-weight:800;text-wrap:balance}
+.cover .city{position:absolute;top:12px;left:12px;z-index:1;background:rgba(255,255,255,.92);color:#123;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.cover .prog{position:absolute;top:12px;right:12px;z-index:1;background:rgba(0,0,0,.45);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.goal{margin:12px 2px 6px;color:var(--mute);font-size:15px}
+.tl{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.tl::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.stop{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:8px 0}
+.ck{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.ck svg{width:18px;height:18px;opacity:0}
+.stop.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}.stop.done .ck svg{opacity:1}
+.sc{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.stop.done .sc{opacity:.6}.stop.done .sc h3{text-decoration:line-through;text-decoration-thickness:2px}
+.sc>.tm,.sc>h3,.sc>p{grid-column:1}
+.tm{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.02em}
+.sc h3{margin:0;font-size:16px;line-height:1.3;font-weight:700}
+.sc p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.thumb{grid-row:1/span 3;grid-column:2;width:76px;height:76px;border-radius:12px;object-fit:cover;background:var(--teal2)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.btn.map{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 35%,transparent)}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:#fde8e1;color:#b33a16}
+.add{display:block;width:calc(100% - 46px);margin:6px 0 0 46px;border:2px dashed var(--line);background:transparent;border-radius:14px;padding:10px;color:var(--mute);font-weight:600}
+/* cards / forms */
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin:16px 0}
+.card h2{margin:0 0 10px;font-size:20px}
+.h1{font-size:28px;font-weight:800;margin:22px 0 4px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 60%,transparent);outline-offset:2px}
 .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font:inherit;font-size:15px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-button.go{width:100%;margin-top:14px;min-height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
-button.go:disabled{opacity:.6}
-button.lnk{background:none;border:0;color:var(--teal);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:40px;font-size:15px}
+.opt[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.go{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:17px}
+.go.alt{background:var(--acc)}
+.go:disabled{opacity:.6}
+.lnk{background:none;border:0;color:var(--teal);font-weight:600;padding:4px 0;min-height:34px}
+.lnk.bad{color:var(--bad)}
+/* checklist */
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.todo{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.todo:last-child{border:0}
+.todo .ck{width:30px;height:30px}.todo.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}.todo.done .ck svg{opacity:1}
+.todo.done .tx{text-decoration:line-through;color:var(--mute)}
+.tx b{display:block;font-weight:600}.tx span{font-size:13px;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);font-size:20px;width:36px;height:36px;border-radius:50%}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.addrow button{border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;padding:0 16px}
+/* money */
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat div{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:clamp(20px,6vw,28px);white-space:nowrap;font-weight:800}
 .pay{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .pay:last-child{border:0}.pay .amt{margin-left:auto;font-weight:800;white-space:nowrap;text-align:right}
-.bal{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bal{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
 .bar{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;border-radius:6px}
 .exp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.exp:last-child{border:0}
 .exp .amt{font-weight:800;text-align:right;white-space:nowrap}.exp .meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
-.cat{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--wall);color:#22180f;margin-right:6px}
-.status{font-size:13px;padding:8px 12px;border-radius:10px;background:var(--line);margin-bottom:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9;max-width:92vw}
+.cat{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--teal2);color:var(--teal);margin-right:6px}
+.status{font-size:13px;color:var(--mute);margin:14px 2px 0}
+/* gate */
+.gate{text-align:center;padding:28px 18px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;justify-content:center;border:1px solid var(--line);background:#fff;color:#222;border-radius:14px;padding:12px 18px;font-weight:700;min-height:50px;box-shadow:var(--sh)}
+/* bottom nav */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{border:0;background:none;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);min-height:60px}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--teal)}
+/* sheet */
+dialog{border:0;padding:0;border-radius:22px 22px 0 0;width:100%;max-width:560px;margin:auto auto 0;background:var(--card);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media(min-width:620px){dialog{border-radius:22px;margin:auto}}
+.sheet{padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.sbtns button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.sbtns .save{background:var(--teal);color:#fff;border-color:var(--teal)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#16211f;color:#fff;padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:50;max-width:92vw;box-shadow:var(--sh);font-size:15px}
 .toast[hidden]{display:none}
-.toast button{background:none;border:0;color:var(--wall);font:inherit;font-weight:800;cursor:pointer}
-@media (prefers-reduced-motion:no-preference){.lant{animation:sway 4s ease-in-out infinite alternate;transform-origin:top center;transform-box:fill-box}}
-@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-footer{padding:24px 16px 40px;text-align:center}
-@media(max-width:420px){.slot{grid-template-columns:78px minmax(0,1fr);gap:10px}.tm{font-size:13px}}
+.toast button{background:none;border:0;color:var(--gold);font-weight:800}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:380px){.thumb{width:60px;height:60px}}
 </style>
-<script>
-/* Firebase web config: paste from Firebase console > Project settings > Your apps. Not a secret. */
-window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCQbgkBy9Zog-HxqFYMNH8iCWUjAjJ1lgE",
-  authDomain: "vietitinerary.firebaseapp.com",
-  projectId: "vietitinerary",
-  storageBucket: "vietitinerary.firebasestorage.app",
-  messagingSenderId: "916346751158",
-  appId: "1:916346751158:web:96cbed7da3c5ecea963e17"
-};
-</script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<header class="band">
+<header class="hero" id="hero">
+ <div class="top"><span class="brand">VN · 2026</span><button class="me" id="meBtn" type="button"><span class="av">G</span><span id="meTxt">Sign in</span></button></div>
  <div class="wrap">
-  <h1>Vietnam, 6 of us</h1>
-  <p class="sub">Da Nang · Hoi An · Ho Chi Minh City &nbsp;|&nbsp; 9 to 14 Dec 2026</p>
-  <svg class="hero" viewBox="0 0 720 170" role="img" aria-label="Six lanterns, one for each day, and the flight from Da Nang to Saigon">
-   <defs>
-    <radialGradient id="g" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#e0262f"/><stop offset="1" stop-color="#8e0c1c"/></radialGradient>
-    <g id="L"><line x1="0" y1="0" x2="0" y2="14" stroke="#5a3a1a" stroke-width="2"/><rect x="-9" y="12" width="18" height="6" rx="2" fill="#6b4a1f"/><ellipse cx="0" cy="44" rx="24" ry="28" fill="url(#g)"/><path d="M-22 44h44M-18 30h36M-18 58h36" stroke="#ffc25a" stroke-opacity=".5"/><rect x="-9" y="70" width="18" height="6" rx="2" fill="#6b4a1f"/><path d="M-5 76v14M0 76v18M5 76v14" stroke="#e0262f" stroke-width="2"/></g>
-   </defs>
-   <path d="M0 10 Q360 50 720 10" fill="none" stroke="#5a3a1a" stroke-width="2"/>
-   <g id="lants"></g>
-   <path d="M380 150 Q520 110 680 150" fill="none" stroke="#0f5e63" stroke-width="2.5" stroke-dasharray="6 6"/>
-   <text x="380" y="166" font-size="13" font-weight="600" fill="#0f5e63" text-anchor="middle">DAD</text>
-   <text x="530" y="112" font-size="12" font-weight="600" fill="#0f5e63" text-anchor="middle">12 Dec 12:35</text>
-   <text x="680" y="166" font-size="13" font-weight="600" fill="#0f5e63" text-anchor="middle">SGN</text>
-   <path d="M522 124l14 4-14 4 3-4z" fill="#0f5e63"/>
-  </svg>
+  <h1>Vietnam with the six of us</h1>
+  <p>Da Nang · Hoi An · Ho Chi Minh City</p>
+  <div class="pills"><span class="pill hot" id="count">9 to 14 Dec</span><span class="pill">6 days</span><span class="pill">✈ DAD → SGN · Sat 12:35</span></div>
  </div>
 </header>
-<nav class="tabs"><a href="#plan" id="t-plan">Plan</a><a href="#money" id="t-money">Money</a></nav>
 
-<main class="band"><div class="wrap">
-<section id="plan">
- <nav class="jump" id="jump" aria-label="Jump to day"></nav>
- <p class="note">Times are estimates from the plan. Map links open Google Maps. <b>11 Dec</b> is a free day the original plan didn't cover, so those stops are suggestions from your restaurant list.</p>
- <div id="days"></div>
- <div class="day" id="todo">
-  <h3 style="margin-bottom:8px">Before we go</h3>
-  <ul class="ck" id="checks"></ul>
- </div>
-</section>
-
-<section id="money" hidden>
- <div id="status" class="status">Connecting…</div>
- <div id="gate" class="card" hidden>
-  <h2>Sign in to see the group's money</h2>
-  <p class="mute" style="margin-top:0">Use your Google account. Only signed-in people can see and add expenses.</p>
-  <button type="button" class="go" id="signin">Sign in with Google</button>
-  <p class="small mute">Opened this from WhatsApp, Instagram or Telegram? Google blocks sign-in inside those apps. Tap ⋮ or the share icon and choose <b>Open in Chrome</b> or <b>Open in Safari</b>.</p>
- </div>
- <div id="mwrap">
- <div class="stat">
-  <div><span class="small mute">Group spent</span><b id="tot">0 ₫</b><span id="totm" class="small mute"></span></div>
-  <div><span class="small mute">Per person avg</span><b id="avg">0 ₫</b><span id="avgm" class="small mute"></span></div>
- </div>
- <div class="card"><h2>Who pays whom</h2><div id="settle"></div></div>
- <form class="card" id="f">
-  <h2>Add an expense</h2>
-  <div class="chips" id="cats"></div>
-  <label for="desc">What for</label>
-  <input id="desc" placeholder="Grab airport to Ăn Thôi" maxlength="80">
-  <div class="row">
-   <div><label for="amt">Amount</label><input id="amt" inputmode="decimal" placeholder="250000" required></div>
-   <div><label for="cur">Currency</label><select id="cur"><option>VND</option><option>MYR</option></select></div>
+<main>
+ <section class="view" id="v-plan">
+  <nav class="chips" aria-label="Days"><div class="wrap" id="chips"></div></nav>
+  <div class="wrap">
+   <div class="banner" id="planNote" hidden><span id="planNoteTx"></span></div>
+   <div id="days"></div>
   </div>
-  <p id="conv" class="small mute" style="margin:6px 0 0"></p>
-  <label for="payer">Paid by</label>
-  <select id="payer"></select>
-  <label>Split between <button type="button" class="lnk" id="all">select all</button></label>
-  <div class="chips" id="split"></div>
-  <label for="day">Day</label>
-  <select id="day"></select>
-  <button class="go" id="add">Add expense</button>
- </form>
- <div class="card">
-  <h2>Balances</h2>
-  <p class="small mute" style="margin-top:-6px">Green: should get money back. Red: owes the group.</p>
-  <div id="bals"></div>
- </div>
- <div class="card"><h2>All expenses</h2><div id="list"></div></div>
- <details class="card">
-  <summary><b>Trip settings</b>: names and exchange rate</summary>
-  <p class="small mute">Rename the six travellers. Everyone sees the same names.</p>
-  <div id="names"></div>
-  <label for="rate">1 MYR = how many VND</label>
-  <input id="rate" inputmode="decimal">
-  <p class="small mute">Starting value is a rough guess. Put in today's rate once.</p>
-  <button type="button" class="go" id="saveSet">Save settings</button>
- </details>
- <p class="small mute" id="who"></p>
- </div>
-</section>
-</div></main>
-<footer class="small mute">Made for the six of us. Everyone signed in can add and delete expenses.</footer>
+ </section>
+
+ <section class="view" id="v-list" hidden>
+  <div class="wrap">
+   <div class="h1">Checklists</div>
+   <div class="card">
+    <h2>Before we go</h2>
+    <p class="small muted" style="margin:-6px 0 0">Shared with everyone. Tick things off once they're booked.</p>
+    <div class="prog"><i id="todoBar" style="width:0"></i></div><div class="small muted" id="todoCount"></div>
+    <div id="todos"></div>
+    <form class="addrow" id="todoForm"><input id="todoIn" placeholder="Add something to book or check" maxlength="100"><button>Add</button></form>
+   </div>
+   <div class="card">
+    <h2>My packing list</h2>
+    <p class="small muted" style="margin:-6px 0 0">Just for you, saved on this phone.</p>
+    <div class="prog"><i id="packBar" style="width:0"></i></div><div class="small muted" id="packCount"></div>
+    <div id="pack"></div>
+    <form class="addrow" id="packForm"><input id="packIn" placeholder="Add an item" maxlength="60"><button>Add</button></form>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-money" hidden>
+  <div class="wrap">
+   <div class="h1">Group money</div>
+   <div id="gate" class="card gate" hidden>
+    <h2>Sign in to see the group's expenses</h2>
+    <p class="muted">One tap with your Google account. Only the group can see this.</p>
+    <button class="gbtn signin" type="button"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <p class="small muted" style="margin-top:16px">Opened from WhatsApp, Instagram or Telegram? Google blocks sign-in there. Tap ⋮ or the share icon and choose <b>Open in Chrome</b> or <b>Open in Safari</b>.</p>
+   </div>
+   <div id="mwrap">
+    <div class="stat">
+     <div><span class="small muted">Group spent</span><b id="tot">0 ₫</b><span id="totm" class="small muted"></span></div>
+     <div><span class="small muted">Per person</span><b id="avg">0 ₫</b><span id="avgm" class="small muted"></span></div>
+    </div>
+    <div class="card"><h2>Who pays whom</h2><div id="settle"></div></div>
+    <form class="card" id="f">
+     <h2>Add an expense</h2>
+     <div class="opts" id="cats"></div>
+     <label for="desc">What for</label>
+     <input id="desc" placeholder="Grab airport to Ăn Thôi" maxlength="80">
+     <div class="row">
+      <div><label for="amt">Amount</label><input id="amt" inputmode="decimal" placeholder="250000" required></div>
+      <div><label for="cur">Currency</label><select id="cur"><option>VND</option><option>MYR</option></select></div>
+     </div>
+     <p id="conv" class="small muted" style="margin:6px 0 0"></p>
+     <label for="payer">Paid by</label>
+     <select id="payer"></select>
+     <label>Split between <button type="button" class="lnk" id="all">select all</button></label>
+     <div class="opts" id="split"></div>
+     <label for="day">Day</label>
+     <select id="day"></select>
+     <button class="go alt" id="add">Add expense</button>
+    </form>
+    <div class="card"><h2>Balances</h2><p class="small muted" style="margin:-6px 0 6px">Green gets money back · red owes the group</p><div id="bals"></div></div>
+    <div class="card"><h2>All expenses</h2><div id="list"></div></div>
+    <details class="card">
+     <summary><b>Names and exchange rate</b></summary>
+     <div id="names"></div>
+     <label for="rate">1 MYR = how many VND</label>
+     <input id="rate" inputmode="decimal">
+     <p class="small muted">Starting value is a rough guess. Put in today's rate once.</p>
+     <button type="button" class="go" id="saveSet">Save</button>
+    </details>
+   </div>
+   <p class="status" id="status"></p>
+  </div>
+ </section>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+ <button type="button" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+ <button type="button" data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg>Checklist</button>
+ <button type="button" data-v="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19M16 15h2"/></svg>Money</button>
+</div></nav>
+
+<dialog id="sheet"><form class="sheet" id="sf" method="dialog">
+ <h2 id="sTitle">Edit stop</h2>
+ <p class="small muted" style="margin:0" id="sSub"></p>
+ <label for="sTm">Time</label><input id="sTm" placeholder="13:00–14:00" maxlength="30">
+ <label for="sW">What</label><input id="sW" placeholder="Lunch at Ăn Thôi" maxlength="80" required>
+ <label for="sN">Notes</label><textarea id="sN" maxlength="400" placeholder="Address, what to order, tips"></textarea>
+ <label for="sQ">Google Maps search</label><input id="sQ" placeholder="An Thoi 114 Bach Dang Da Nang" maxlength="120">
+ <label for="sP">Photo link (optional)</label><input id="sP" placeholder="https://… image address" maxlength="500" inputmode="url">
+ <div class="sbtns"><button type="button" id="sCancel">Cancel</button><button type="submit" class="save" id="sSave">Save</button></div>
+ <button type="button" class="lnk bad" id="sDel" style="margin-top:10px">Delete this stop</button>
+</form></dialog>
 <div id="toast" class="toast" hidden></div>
 
 <script>
+window.FIREBASE_CONFIG={apiKey:"AIzaSyCQbgkBy9Zog-HxqFYMNH8iCWUjAjJ1lgE",authDomain:"vietitinerary.firebaseapp.com",projectId:"vietitinerary",storageBucket:"vietitinerary.firebasestorage.app",messagingSenderId:"916346751158",appId:"1:916346751158:web:96cbed7da3c5ecea963e17"};
+</script>
+<script>
 {
-const M=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
-const DAYS=[
- {d:"9",w:"Wed",c:"Da Nang → Hoi An",t:"Arrive · lunch · nails · Hoi An by night",g:"Lunch first, girls do nails while the boys have coffee, then get ready at the Airbnb for Hoi An photos.",s:[
-  ["11:00–11:45","Land at Da Nang airport, bags","Allow time for immigration and gathering. Get a SIM and some cash.","Da Nang International Airport"],
-  ["11:45–12:00","Grab to Ăn Thôi","About 10–15 min. With lots of luggage, compare 2 Grabs vs one private car. Don't assume the restaurant keeps bags."],
-  ["12:00–13:15","Lunch: Ăn Thôi","114 Bạch Đằng, Hải Châu. Bánh xèo, nem lụi, garlic prawns. Michelin Bib Gourmand.","An Thoi 114 Bach Dang Da Nang"],
-  ["13:15–13:45","Da Nang Cathedral (pink church)","Mostly outside photos. Check opening if you want to go in.","Da Nang Cathedral"],
-  ["13:45–14:45","Han Market","Snacks, coffee, souvenirs. Don't overbuy on day 1.","Han Market Da Nang"],
-  ["15:00–17:00","Girls: Hani Nail Studio","66 Lê Tấn Toán, An Hải. Book ahead, send design photos, ask about gel and removal prices.","Hani Nail Studio 66 Le Tan Toan Da Nang","Book first"],
-  ["15:00–17:00","Boys: Nep Bakery & Coffee or My Khe Beach","Coffee and bread nearby, or a walk on the beach. Agree a pickup time with the girls.","My Khe Beach Da Nang"],
-  ["17:00–18:00","Grab to the An Bang Beach Airbnb","Allow 45–60 min. Check in."],
+/* ================= default content ================= */
+const HERO="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1400&q=70";
+// stop: [time, what, notes, mapsQuery, tag, photoSearch]
+const RAW=[
+ {d:"9",w:"Wed",c:"Da Nang → Hoi An",t:"Arrive, nails and Hoi An by night",img:"Hội An Ancient Town",g:"Lunch first, girls do nails while the boys grab coffee, then get ready at the Airbnb for Hoi An photos.",s:[
+  ["11:00–11:45","Land at Da Nang airport","Immigration, bags, SIM and some cash.","Da Nang International Airport"],
+  ["11:45–12:00","Grab to Ăn Thôi","10–15 min. With lots of luggage, 2 Grabs vs a private car. Don't assume the restaurant keeps bags."],
+  ["12:00–13:15","Lunch at Ăn Thôi","114 Bạch Đằng, Hải Châu. Bánh xèo, nem lụi, garlic prawns. Michelin Bib Gourmand.","An Thoi 114 Bach Dang Da Nang",null,"Bánh xèo"],
+  ["13:15–13:45","Da Nang Cathedral (pink church)","Mostly outside photos.","Da Nang Cathedral",null,"Da Nang Cathedral"],
+  ["13:45–14:45","Han Market","Snacks, coffee, souvenirs. Don't overbuy on day 1.","Han Market Da Nang",null,"Han Market Da Nang"],
+  ["15:00–17:00","Girls: Hani Nail Studio","66 Lê Tấn Toán, An Hải. Send design photos, ask about gel and removal prices.","Hani Nail Studio 66 Le Tan Toan Da Nang","Book first"],
+  ["15:00–17:00","Boys: Nep Bakery & Coffee or My Khe Beach","Coffee nearby or a beach walk. Agree a pickup time with the girls.","My Khe Beach Da Nang",null,"My Khe Beach"],
+  ["17:00–18:00","Grab to the An Bang Beach Airbnb","45–60 min. Check in."],
   ["18:00–19:00","Shower, make-up, change","Keep this hour free."],
-  ["19:00–22:00","Hoi An Ancient Town","Japanese Covered Bridge → lantern streets → Thu Bồn riverside → night market. Lantern boat, bánh mì, cao lầu, coconut coffee.","Hoi An Ancient Town"]]},
- {d:"10",w:"Thu",c:"Ba Na Hills",t:"Golden Bridge day trip",g:"Golden Bridge, gardens, French Village; do the Alpine Coaster if your ticket has it.",s:[
+  ["19:00–22:00","Hoi An Ancient Town at night","Japanese Covered Bridge → lantern streets → Thu Bồn riverside → night market. Lantern boat, bánh mì, cao lầu.","Hoi An Ancient Town",null,"Japanese Covered Bridge"]]},
+ {d:"10",w:"Thu",c:"Ba Na Hills",t:"Golden Bridge day trip",img:"Golden Bridge Bà Nà Hills",g:"Golden Bridge, gardens, French Village. Alpine Coaster if your ticket has it.",s:[
   ["06:30–07:00","Wake up, quick breakfast","Jacket, sunscreen, power bank, comfy shoes, water. It's cooler on top."],
-  ["07:00–08:30","An Bang → Ba Na Hills","Book a return car; confirm the pickup point and return time."],
-  ["08:30–10:00","Cable car + Golden Bridge","Photos first, before it gets busy.","Sun World Ba Na Hills Da Nang"],
+  ["07:00–08:30","An Bang → Ba Na Hills","Book a return car; confirm pickup point and return time."],
+  ["08:30–10:00","Cable car and the Golden Bridge","Photos first, before it gets busy.","Sun World Ba Na Hills Da Nang"],
   ["10:00–11:30","Le Jardin D'Amour gardens",""],
   ["11:30–12:30","Lunch in the park","Check whether your ticket includes the buffet."],
-  ["12:30–14:30","French Village","Square, church, street photos."],
-  ["14:30–15:30","Alpine Coaster / Fantasy Park","You compared the RM90 and RM165.05 tickets: check what each includes before buying.",null,"Check ticket"],
+  ["12:30–14:30","French Village","Square, church, street photos.",null,null,"Bà Nà Hills"],
+  ["14:30–15:30","Alpine Coaster / Fantasy Park","You compared the RM90 and RM165.05 tickets: check what each includes.",null,"Check ticket"],
   ["15:30–16:30","Free time, last photos",""],
   ["16:30–18:00","Down the mountain, back to the Airbnb",""],
   ["18:00–21:00","Dinner and rest","Nothing fixed. Eat near An Bang or go back into Hoi An."]]},
- {d:"11",w:"Fri",c:"Hoi An · Da Nang",t:"Free day: beach and good food",g:"Suggested. The original plan had no 11 Dec, so this uses the restaurants you saved.",s:[
+ {d:"11",w:"Fri",c:"Hoi An · Da Nang",t:"Free day: beach and good food",img:"Cao lầu",g:"The ChatGPT plan had no 11 Dec, so this uses restaurants from your list. Change it however you like.",s:[
   ["Morning","Sleep in, An Bang Beach","Slow breakfast and beach time near the Airbnb.","An Bang Beach Hoi An"],
-  ["12:00","Lunch: Bếp Cuốn Đà Nẵng","31–33 Trần Bạch Đằng. Sharing platters, spring rolls, bánh xèo.","Bep Cuon 31 33 Tran Bach Dang Da Nang"],
-  ["Afternoon","Option: Pizza 4P's, or more Hoi An","8 Hoàng Văn Thụ: burrata pizza, crab pasta. Or tailors and cafés back in the old town.","Pizza 4Ps 8 Hoang Van Thu Da Nang"],
-  ["18:30","Dinner: Mộc Quán Seafood","26 Tô Hiến Thành, An Hải. Crab, lobster, prawns. Book ahead; seafood is priced by weight, so ask first.","Moc Quan Seafood 26 To Hien Thanh Da Nang","Book first"],
-  ["Late","Snack: Hai Còi grilled wings","08 Nguyễn Văn Thoại. Pack tonight: early start tomorrow.","Chan Canh Ga Nuong Hai Coi 08 Da Nang"]]},
- {d:"12",w:"Sat",c:"Fly to Saigon",t:"Check out · fly 12:35 · District 1 night",g:"Be at Da Nang airport by about 10:30. Easy evening in District 1.",s:[
+  ["12:00","Lunch at Bếp Cuốn Đà Nẵng","31–33 Trần Bạch Đằng. Sharing platters, spring rolls, bánh xèo.","Bep Cuon 31 33 Tran Bach Dang Da Nang",null,"Gỏi cuốn"],
+  ["Afternoon","Pizza 4P's, or more Hoi An","8 Hoàng Văn Thụ: burrata pizza, crab pasta. Or tailors and cafés in the old town.","Pizza 4Ps 8 Hoang Van Thu Da Nang"],
+  ["18:30","Dinner at Mộc Quán Seafood","26 Tô Hiến Thành, An Hải. Crab, lobster, prawns. Seafood is priced by weight: ask first.","Moc Quan Seafood 26 To Hien Thanh Da Nang","Book first"],
+  ["Late","Hai Còi grilled chicken wings","08 Nguyễn Văn Thoại. Pack tonight: early start tomorrow.","Chan Canh Ga Nuong Hai Coi 08 Da Nang"]]},
+ {d:"12",w:"Sat",c:"Fly to Saigon",t:"Check out, fly 12:35, District 1 night",img:"Saigon Central Post Office",g:"Be at Da Nang airport by about 10:30. Easy evening in District 1.",s:[
   ["07:00–08:00","Pack","Passports, chargers, everything you bought."],
   ["08:00–08:30","Breakfast near the Airbnb","Nowhere with a queue."],
   ["08:30–09:00","Check out","Car booked in advance, not a last-minute Grab."],
   ["09:00–10:00","An Bang → Da Nang airport","45–60 min.","Da Nang International Airport"],
   ["12:35","Flight DAD → SGN","About 1 h 25 min.",null,"Flight"],
   ["Afternoon","Grab to District 1, check in, rest",""],
-  ["16:30–17:45","Notre-Dame, Central Post Office, Book Street","All a few minutes' walk apart. Cathedral is outside photos only. Moved here from 13 Dec to lighten that day.","Saigon Central Post Office"],
-  ["18:00–19:30","Dinner in District 1","Try Bếp Cuốn Sài Gòn.","Bep Cuon Sai Gon Ho Chi Minh"],
-  ["19:30–21:30","Nguyen Hue Walking Street","Night views, coffee, photos.","Nguyen Hue Walking Street"]]},
- {d:"13",w:"Sun",c:"Ho Chi Minh City",t:"Egg coffee · palace · shopping day",g:"Main shopping day, as you asked: sights in the morning, shops after.",s:[
-  ["08:00–09:00","Little HaNoi Egg Coffee","119/5 Yersin. Egg coffee and mango toast.","Little HaNoi Egg Coffee 119/5 Yersin Ho Chi Minh"],
+  ["16:30–17:45","Notre-Dame, Post Office, Book Street","All a few minutes' walk apart. Cathedral is outside photos only.","Saigon Central Post Office",null,"Notre-Dame Cathedral Basilica of Saigon"],
+  ["18:00–19:30","Dinner at Bếp Cuốn Sài Gòn","","Bep Cuon Sai Gon Ho Chi Minh"],
+  ["19:30–21:30","Nguyen Hue Walking Street","Night views, coffee, photos.","Nguyen Hue Walking Street",null,"Nguyễn Huệ Boulevard"]]},
+ {d:"13",w:"Sun",c:"Ho Chi Minh City",t:"Egg coffee, palace and shopping",img:"Independence Palace",g:"Main shopping day, as you asked: sights in the morning, shops after.",s:[
+  ["08:00–09:00","Little HaNoi Egg Coffee","119/5 Yersin. Egg coffee and mango toast.","Little HaNoi Egg Coffee 119/5 Yersin Ho Chi Minh",null,"Egg coffee"],
   ["09:15–10:30","Independence Palace","Allow 1–1.5 h.","Independence Palace Ho Chi Minh City"],
-  ["10:45–12:00","The New Playground","Vincom Center Đồng Khởi B1, 72 Lê Thánh Tôn. Local streetwear brands.","The New Playground Vincom Center Dong Khoi"],
-  ["12:00–13:00","Lunch: Bánh Canh Cua 14","Crab noodle soup. Or eat in Vincom.","Banh Canh Cua 14 Ho Chi Minh"],
+  ["10:45–12:00","The New Playground","Vincom Center Đồng Khởi B1, 72 Lê Thánh Tôn. Local streetwear.","The New Playground Vincom Center Dong Khoi"],
+  ["12:00–13:00","Lunch: Bánh Canh Cua 14","Crab noodle soup. Or eat in Vincom.","Banh Canh Cua 14 Ho Chi Minh",null,"Bánh canh"],
   ["13:00–14:30","Saigon Centre / Takashimaya","92–94 Nam Kỳ Khởi Nghĩa.","Saigon Centre Takashimaya Ho Chi Minh"],
-  ["14:45–15:30","Tân Định Pink Church","Photos from outside; be respectful of services.","Tan Dinh Church Ho Chi Minh City"],
+  ["14:45–15:30","Tân Định Pink Church","Photos from outside; be respectful of services.","Tan Dinh Church Ho Chi Minh City",null,"Tân Định Church"],
   ["15:45–16:45","Morra Perfume Experience Center","55 Nguyễn Thị Minh Khai. Try and pick a scent.","Morra Perfume 55 Nguyen Thi Minh Khai Ho Chi Minh"],
-  ["17:00–18:15","Drop bags at the hotel, rest","Optional instead: War Remnants Museum (closes around 17:00)."],
-  ["18:30–20:00","Dinner: Oanh Cua","Crab and seafood.","Oanh Cua Ho Chi Minh"],
-  ["20:00+","CàphêLinh or night walk","","CapheLinh Ho Chi Minh"]]},
- {d:"14",w:"Mon",c:"Ho Chi Minh City",t:"Ben Thanh · massage · home",g:"Fit this around your return flight time.",s:[
-  ["08:00–09:00","Breakfast: Phở Ông Cát","Check which branch before going.","Pho Ong Cat Ho Chi Minh"],
+  ["17:00–18:15","Drop bags at the hotel, rest","Or the War Remnants Museum (closes around 17:00).","War Remnants Museum"],
+  ["18:30–20:00","Dinner at Oanh Cua","Crab and seafood.","Oanh Cua Ho Chi Minh"],
+  ["20:00+","CàphêLinh or a night walk","","CapheLinh Ho Chi Minh"]]},
+ {d:"14",w:"Mon",c:"Ho Chi Minh City",t:"Ben Thanh, massage, home",img:"Bến Thành Market",g:"Fit this around your return flight time.",s:[
+  ["08:00–09:00","Breakfast at Phở Ông Cát","Check which branch first.","Pho Ong Cat Ho Chi Minh",null,"Phở"],
   ["09:00–10:30","Ben Thanh Market","Snacks, souvenirs, gifts.","Ben Thanh Market"],
   ["10:30–11:30","Last shopping in District 1",""],
   ["11:30–12:30","Lunch","Bánh canh or any Vietnamese spot."],
-  ["12:30–14:00","Massage / head spa: AN's spa","18Bis/13 Nguyễn Thị Minh Khai. Book ahead; skip it if your flight is early.","ANs Spa 18Bis 13 Nguyen Thi Minh Khai Ho Chi Minh","Book first"],
-  ["After","Hotel for bags → Tan Son Nhat airport","Leave at least 3 h before an international flight; traffic is slow.","Tan Son Nhat International Airport"]]}
+  ["12:30–14:00","Massage / head spa at AN's spa","18Bis/13 Nguyễn Thị Minh Khai. Skip it if your flight is early.","ANs Spa 18Bis 13 Nguyen Thi Minh Khai Ho Chi Minh","Book first"],
+  ["After","Hotel for bags → Tan Son Nhat airport","Leave at least 3 h before an international flight.","Tan Son Nhat International Airport"]]}
 ];
-const CHECKS=[
- ["Book Hani Nail Studio","Number of girls, designs, gel removal, price, and whether they can do everyone at once."],
- ["Ăn Thôi and luggage","Can they hold bags at lunch on 9 Dec? If not, book a car that can wait."],
- ["Airbnb address and check-in time","Drive times here assume An Bang Beach."],
- ["Ba Na Hills tickets","Cable car, Alpine Coaster, Fantasy Park and buffet: which ticket covers what."],
- ["Book Mộc Quán and Bếp Cuốn","Tables for 6."],
- ["Car to Da Nang airport, 12 Dec 09:00","Flight at 12:35."],
- ["Return flight time on 14 Dec","Decides whether the massage fits."],
- ["Book AN's spa","Pick a time that leaves 3 h before the flight."]];
+const DEF_DAYS=RAW.map(d=>({d:d.d,w:d.w,c:d.c,t:d.t,g:d.g,img:d.img,stops:d.s.map(([tm,w,n,q,tag,p],i)=>({id:"s"+d.d+"_"+i,tm,w,n:n||"",q:q||"",tag:tag||"",p:p||"",done:false}))}));
+const DEF_TODOS=[
+ ["Book Hani Nail Studio","Number of girls, designs, gel removal, price"],["Ask Ăn Thôi about keeping bags at lunch",""],
+ ["Confirm Airbnb address and check-in time",""],["Buy Ba Na Hills tickets","Cable car, Alpine Coaster, buffet included?"],
+ ["Book Mộc Quán and Bếp Cuốn for 6",""],["Book car to Da Nang airport, 12 Dec 09:00",""],
+ ["Check return flight time on 14 Dec",""],["Book AN's spa","At least 3 h before the flight"],["Book Saigon hotel in District 1",""],["Get eSIM / SIM cards",""]];
+const DEF_PACK=["Passport (6+ months valid)","Phone charger + power bank","Travel adapter","eSIM or SIM card","Some VND cash","Grab app installed","Light jacket for Ba Na Hills","Umbrella / rain jacket","Sunscreen","Swimwear","Comfy walking shoes","Outfit for Hoi An night photos","Medicine"];
 const CATS=["Grab","Food","Hotel","Tickets","Flight","Nails/Spa","Shopping","Other"];
-const DEF_NAMES=["Boy 1","Boy 2","Boy 3","Girl 1","Girl 2","Girl 3"];
-const IDS=["p1","p2","p3","p4","p5","p6"];
+const IDS=["p1","p2","p3","p4","p5","p6"],DEF_NAMES=["Boy 1","Boy 2","Boy 3","Girl 1","Girl 2","Girl 3"];
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ================= helpers ================= */
 const $=s=>document.getElementById(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MAP=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const okUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(u||"");
 const fmt=n=>Math.round(n).toLocaleString("en-US")+" ₫";
 const fmtM=n=>"RM "+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+let tt;function toast(msg,undo){const t=$("toast");t.textContent="";const s=document.createElement("span");s.textContent=msg;t.append(s);
+ if(undo){const u=document.createElement("button");u.textContent="Undo";u.onclick=()=>{t.hidden=true;undo()};t.append(u)}
+ t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)}
+const fail=err=>toast("Couldn't save: "+(err&&(err.code==="permission-denied"?"no permission":err.message)||err));
 
-let S={names:{},rate:6200},EX=[],cat="Grab",split=new Set(IDS),lastDel=null;
-IDS.forEach((id,i)=>S.names[id]=DEF_NAMES[i]);
+/* ================= state ================= */
+let DAYS=ls.get("vn26plan",null)||DEF_DAYS.map(d=>JSON.parse(JSON.stringify(d)));
+let TODOS=null,PACK=ls.get("vn26pack",null)||DEF_PACK.map((t,i)=>({id:"k"+i,t,done:false}));
+let S={names:Object.fromEntries(IDS.map((id,i)=>[id,DEF_NAMES[i]])),rate:6200},EX=[];
+let me=null,fb=null; // fb = firebase helpers once loaded
 const nm=id=>S.names[id]||id;
 
-/* ---------- backend: Firebase (Google sign-in + Firestore) if configured, else this phone only ---------- */
-const CFG=window.FIREBASE_CONFIG;
-const FB=!!(CFG&&window.firebase);
-let fdb=null,me=null;
-const API=FB?{
- add:x=>{const {id,...r}=x;r.by=me&&(me.displayName||me.email)||"";return fdb.collection("expenses").doc(id).set(r)},
- del:id=>fdb.collection("expenses").doc(id).delete(),
- settings:v=>fdb.doc("trip/settings").set(v)
-}:{
- save(){try{localStorage.setItem("vn26",JSON.stringify({settings:S,expenses:EX}))}catch(_){}},
- add:async()=>API.save(),del:async()=>API.save(),settings:async()=>API.save()
-};
-/* ---------- plan ---------- */
-$("lants").innerHTML=DAYS.map((d,i)=>{const x=60+i*120,y=10+20*(1-((x-360)/360)**2);return `<g transform="translate(${x} ${y-2})"><use href="#L" class="lant" style="animation-delay:${-i*.7}s"/><text y="49" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${d.d}</text></g>`}).join("");
-$("jump").innerHTML=DAYS.map(d=>`<a href="#d${d.d}" data-go="d${d.d}"><b>${d.d}</b>${d.w}</a>`).join("")+`<a href="#todo" data-go="todo"><b>✓</b>To do</a>`;
-$("jump").onclick=e=>{const a=e.target.closest("[data-go]");if(!a)return;e.preventDefault();$(a.dataset.go).scrollIntoView({behavior:"smooth"})};
-$("days").innerHTML=DAYS.map(d=>`<article class="day" id="d${d.d}"><div class="dh"><div class="dd"><b>${d.d}</b><span>${d.w} Dec</span></div><div><span class="city">${d.c}</span><h3>${d.t}</h3></div></div><p class="goal">${d.g}</p>${d.s.map(([tm,w,n,q,tag])=>`<div class="slot"><span class="tm">${tm}</span><div><b>${w}</b>${n?`<p>${n}</p>`:""}${tag?`<span class="tag warn">${tag}</span>`:""}${q?`<a class="map" href="${M(q)}" target="_blank" rel="noopener">Map ↗</a>`:""}</div></div>`).join("")}</article>`).join("");
-$("checks").innerHTML=CHECKS.map(([a,b])=>`<li><b>${a}</b><span class="small mute">${b}</span></li>`).join("");
+/* ================= hero + countdown ================= */
+{const im=new Image();im.onload=()=>$("hero").style.backgroundImage=`url("${HERO}")`;im.src=HERO;}
+{const n=new Date(),start=new Date(2026,11,9),end=new Date(2026,11,14);const day=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-start)/864e5);
+ $("count").textContent=day<0?(-day===1?"Tomorrow! ✈":`${-day} days to go`):n<=new Date(2026,11,14,23,59)?`Day ${day+1} of 6`:"Trip done ♥";}
 
-function route(){const h=location.hash==="#money"?"money":"plan";$("plan").hidden=h!=="plan";$("money").hidden=h!=="money";
- $("t-plan").toggleAttribute("aria-current",false);$("t-money").toggleAttribute("aria-current",false);$("t-"+h).setAttribute("aria-current","page")}
-document.querySelectorAll("nav.tabs a").forEach(a=>a.onclick=e=>{e.preventDefault();try{history.replaceState(null,"",a.getAttribute("href"))}catch(_){}location.hash=a.getAttribute("href");route()});
-addEventListener("hashchange",route);route();
+/* ================= photos via Wikipedia (cached) ================= */
+const PC=ls.get("vn26img",{});
+async function photo(q){
+ if(!q)return null;if(PC[q]!==undefined)return PC[q];
+ try{const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=900&gsrsearch="+encodeURIComponent(q));
+  const j=await r.json();const pg=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).find(p=>p.thumbnail);
+  PC[q]=pg?pg.thumbnail.source:null;ls.set("vn26img",PC);return PC[q]}catch(_){return null}}
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);loadImg(e.target)}}),{rootMargin:"400px"}):null;
+async function loadImg(el){const src=okUrl(el.dataset.url)?el.dataset.url:await photo(el.dataset.q);if(!src){if(el.classList.contains("thumb"))el.remove();return}
+ el.onload=()=>el.classList.add("in");el.onerror=()=>{if(el.classList.contains("thumb"))el.remove()};el.src=src}
+function watchImgs(root){root.querySelectorAll("img[data-q],img[data-url]").forEach(el=>{if(el.dataset.w)return;el.dataset.w=1;io?io.observe(el):loadImg(el)})}
 
-/* ---------- money ---------- */
-$("cats").innerHTML=CATS.map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
-$("cats").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;$("cats").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b))};
-$("day").innerHTML=DAYS.map(d=>`<option value="${d.d}">${d.w} ${d.d} Dec · ${d.c}</option>`).join("");
-{const t=new Date();if(t.getFullYear()===2026&&t.getMonth()===11&&t.getDate()>=9&&t.getDate()<=14)$("day").value=String(t.getDate())}
-
-function renderPeople(){
- const p=$("payer").value;
- $("payer").innerHTML=IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join("");if(p)$("payer").value=p;
- $("split").innerHTML=IDS.map(id=>`<button type="button" class="chip" data-id="${id}" aria-pressed="${split.has(id)}">${esc(nm(id))}</button>`).join("");
- if(!$("names").contains(document.activeElement))$("names").innerHTML=IDS.map(id=>`<label for="n-${id}">Person ${id.slice(1)}</label><input id="n-${id}" maxlength="20" value="${esc(nm(id))}">`).join("");
- if(document.activeElement!==$("rate"))$("rate").value=S.rate;
+/* ================= plan ================= */
+function renderChips(){$("chips").innerHTML=DAYS.map(d=>`<button class="chip" type="button" data-go="d${esc(d.d)}"><b>${esc(d.d)}</b>${esc(d.w)}</button>`).join("")}
+$("chips").onclick=e=>{const b=e.target.closest("[data-go]");if(b)$(b.dataset.go).scrollIntoView({behavior:"smooth"})};
+function renderPlan(){
+ renderChips();
+ $("days").innerHTML=DAYS.map(d=>{const done=d.stops.filter(s=>s.done).length;
+  return `<article class="day" id="d${esc(d.d)}">
+  <div class="cover"><img alt="" data-q="${esc(d.img)}"><span class="city">${esc(d.c)}</span>${done?`<span class="prog">${done}/${d.stops.length} done</span>`:""}<div class="cap"><div class="when">${esc(d.w)} ${esc(d.d)} Dec</div><h2>${esc(d.t)}</h2></div></div>
+  ${d.g?`<p class="goal">${esc(d.g)}</p>`:""}
+  <ol class="tl">${d.stops.map(s=>`<li class="stop${s.done?" done":""}">
+   <button type="button" class="ck" data-tick="${esc(d.d)}|${esc(s.id)}" aria-label="${s.done?"Mark not done":"Mark done"}: ${esc(s.w)}" aria-pressed="${!!s.done}">${CHECK}</button>
+   <div class="sc">${s.tm?`<span class="tm">${esc(s.tm)}</span>`:""}<h3>${esc(s.w)}</h3>${s.n?`<p>${esc(s.n)}</p>`:""}
+    ${(s.p&&(okUrl(s.p)||s.p))?`<img class="thumb" alt="" loading="lazy" ${okUrl(s.p)?`data-url="${esc(s.p)}"`:`data-q="${esc(s.p)}"`}>`:""}
+    <div class="acts">${s.tag?`<span class="tag">${esc(s.tag)}</span>`:""}${s.q?`<a class="btn map" href="${MAP(s.q)}" target="_blank" rel="noopener">📍 Map</a>`:""}<button type="button" class="btn" data-edit="${esc(d.d)}|${esc(s.id)}">✎ Edit</button></div>
+   </div></li>`).join("")}</ol>
+  <button type="button" class="add" data-addstop="${esc(d.d)}">+ Add a stop</button></article>`}).join("");
+ watchImgs($("days"));spy();
 }
-$("split").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const id=b.dataset.id;split.has(id)?split.delete(id):split.add(id);b.setAttribute("aria-pressed",split.has(id));convHint()};
-$("all").onclick=()=>{split=new Set(split.size<6?IDS:[]);renderPeople();convHint()};
+function spy(){if(!("IntersectionObserver" in window))return;if(spy.o)spy.o.disconnect();
+ spy.o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.go===e.target.id));const c=document.querySelector(`.chip[data-go="${e.target.id}"]`);c&&c.scrollIntoView({block:"nearest",inline:"center"})}}),{rootMargin:"-45% 0px -50% 0px"});
+ document.querySelectorAll(".day").forEach(d=>spy.o.observe(d))}
 
+function needSignIn(){if(fb&&me)return false;toast("Sign in first so everyone sees your change");signIn();return true}
+const dayOf=d=>DAYS.find(x=>x.d===d);
+async function changeDay(d,fn){ // apply locally, then sync
+ const day=dayOf(d);fn(day);renderPlan();ls.set("vn26plan",DAYS);
+ if(fb&&me){try{await fb.updateDay(d,fn)}catch(err){fail(err)}}
+}
+$("days").onclick=e=>{
+ const t=e.target.closest("[data-tick]"),ed=e.target.closest("[data-edit]"),ad=e.target.closest("[data-addstop]");
+ if(t){const [d,id]=t.dataset.tick.split("|");if(fb&&!me){if(needSignIn())return}changeDay(d,day=>{const s=day.stops.find(x=>x.id===id);if(s)s.done=!s.done})}
+ if(ed){const [d,id]=ed.dataset.edit.split("|");if(needSignIn())return;openSheet(d,id)}
+ if(ad){if(needSignIn())return;openSheet(ad.dataset.addstop,null)}
+};
+let editing=null;
+function openSheet(d,id){const day=dayOf(d),s=id?day.stops.find(x=>x.id===id):null;editing={d,id};
+ $("sTitle").textContent=s?"Edit stop":"Add a stop";$("sSub").textContent=`${day.w} ${day.d} Dec · ${day.c}`;
+ $("sTm").value=s?s.tm:"";$("sW").value=s?s.w:"";$("sN").value=s?s.n:"";$("sQ").value=s?s.q:"";$("sP").value=s&&okUrl(s.p)?s.p:"";
+ $("sDel").hidden=!s;$("sheet").showModal();setTimeout(()=>$(s?"sN":"sTm").focus(),50)}
+$("sCancel").onclick=()=>$("sheet").close();
+$("sf").onsubmit=e=>{e.preventDefault();const {d,id}=editing;const v={tm:$("sTm").value.trim(),w:$("sW").value.trim(),n:$("sN").value.trim(),q:$("sQ").value.trim(),pUrl:$("sP").value.trim()};
+ if(!v.w){$("sW").focus();return}
+ if(v.pUrl&&!okUrl(v.pUrl)){toast("Photo link must start with https://");return}
+ $("sheet").close();
+ changeDay(d,day=>{let s=id&&day.stops.find(x=>x.id===id);
+  if(!s){s={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),done:false,tag:"",p:""};day.stops.push(s);day.stops.sort((a,b)=>sortKey(a.tm)-sortKey(b.tm))}
+  s.tm=v.tm;s.w=v.w;s.n=v.n;s.q=v.q;if(v.pUrl)s.p=v.pUrl;else if(okUrl(s.p))s.p=""});
+ toast(id?"Saved":"Stop added")};
+function sortKey(tm){const m=/(\d{1,2}):(\d{2})/.exec(tm||"");if(m)return +m[1]*60+ +m[2];const w=(tm||"").toLowerCase();return w.startsWith("morn")?420:w.startsWith("after")&&w.length>5?900:w.startsWith("even")?1080:w.startsWith("late")||w.endsWith("+")?1380:w==="after"?1400:700}
+$("sDel").onclick=()=>{const {d,id}=editing;const day=dayOf(d);const i=day.stops.findIndex(x=>x.id===id);if(i<0)return;const old=day.stops[i];$("sheet").close();
+ changeDay(d,day=>{day.stops=day.stops.filter(x=>x.id!==id)});
+ toast("Stop deleted",()=>changeDay(d,day=>{if(!day.stops.some(x=>x.id===old.id)){day.stops.splice(Math.min(i,day.stops.length),0,old)}}))};
+
+/* ================= checklists ================= */
+function listHTML(items,kind){return items.map(x=>`<div class="todo${x.done?" done":""}"><button type="button" class="ck" data-k="${kind}" data-id="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Done: ${esc(x.t)}">${CHECK}</button><div class="tx"><b>${esc(x.t)}</b>${x.n?`<span>${esc(x.n)}</span>`:""}</div><button type="button" class="x" data-k="${kind}" data-del="${esc(x.id)}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join("")}
+function renderLists(){
+ const T=TODOS||DEF_TODOS.map(([t,n],i)=>({id:"t"+i,t,n,done:false,ts:i}));
+ const td=[...T].sort((a,b)=>(a.done-b.done)||(a.ts-b.ts));
+ $("todos").innerHTML=listHTML(td,"todo")||`<p class="muted">Nothing left. Nice.</p>`;
+ const dn=T.filter(x=>x.done).length;$("todoBar").style.width=(T.length?dn/T.length*100:0)+"%";$("todoCount").textContent=`${dn} of ${T.length} done`+(TODOS?"":" · sign in to share ticks");
+ $("pack").innerHTML=listHTML(PACK,"pack");const pd=PACK.filter(x=>x.done).length;$("packBar").style.width=(PACK.length?pd/PACK.length*100:0)+"%";$("packCount").textContent=`${pd} of ${PACK.length} packed`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+ if(k==="pack"){if(b.dataset.del){PACK=PACK.filter(x=>x.id!==b.dataset.del)}else{const x=PACK.find(x=>x.id===b.dataset.id);if(x)x.done=!x.done}ls.set("vn26pack",PACK);renderLists();return}
+ if(needSignIn())return;
+ if(b.dataset.del){const id=b.dataset.del,old=TODOS.find(x=>x.id===id);TODOS=TODOS.filter(x=>x.id!==id);renderLists();fb.delTodo(id).catch(fail);toast("Removed",()=>fb.setTodo(old).catch(fail))}
+ else{const x=TODOS.find(x=>x.id===b.dataset.id);if(!x)return;x.done=!x.done;renderLists();fb.setTodo(x).catch(fail)}});
+$("todoForm").onsubmit=e=>{e.preventDefault();const t=$("todoIn").value.trim();if(!t)return;if(needSignIn())return;const x={id:"t"+Date.now().toString(36),t,n:"",done:false,ts:Date.now()};TODOS.push(x);$("todoIn").value="";renderLists();fb.setTodo(x).catch(fail)};
+$("packForm").onsubmit=e=>{e.preventDefault();const t=$("packIn").value.trim();if(!t)return;PACK.push({id:"k"+Date.now().toString(36),t,done:false});$("packIn").value="";ls.set("vn26pack",PACK);renderLists()};
+
+/* ================= money ================= */
+let cat="Grab",split=new Set(IDS),lastDel=null;
+$("cats").innerHTML=CATS.map(c=>`<button type="button" class="opt" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
+$("cats").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;cat=b.dataset.c;$("cats").querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("day").innerHTML=DEF_DAYS.map(d=>`<option value="${d.d}">${d.w} ${d.d} Dec · ${d.c}</option>`).join("");
+{const t=new Date();if(t.getFullYear()===2026&&t.getMonth()===11&&t.getDate()>=9&&t.getDate()<=14)$("day").value=String(t.getDate())}
+function renderPeople(){const p=$("payer").value;
+ $("payer").innerHTML=IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join("");if(p)$("payer").value=p;
+ $("split").innerHTML=IDS.map(id=>`<button type="button" class="opt" data-id="${id}" aria-pressed="${split.has(id)}">${esc(nm(id))}</button>`).join("");
+ if(!$("names").contains(document.activeElement))$("names").innerHTML=IDS.map(id=>`<label for="n-${id}">Person ${id.slice(1)}</label><input id="n-${id}" maxlength="20" value="${esc(nm(id))}">`).join("");
+ if(document.activeElement!==$("rate"))$("rate").value=S.rate}
+$("split").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const id=b.dataset.id;split.has(id)?split.delete(id):split.add(id);b.setAttribute("aria-pressed",split.has(id));convHint()};
+$("all").onclick=()=>{split=new Set(split.size<6?IDS:[]);renderPeople();convHint()};
 const toVND=e=>e.cur==="MYR"?e.amt*S.rate:e.amt;
 function convHint(){const v=parseFloat(($("amt").value||"").replace(/,/g,""));if(!v){$("conv").textContent="";return}
- const vnd=$("cur").value==="MYR"?v*S.rate:v;
- $("conv").textContent=($("cur").value==="MYR"?"≈ "+fmt(vnd):"≈ "+fmtM(vnd/S.rate))+(split.size?" · "+fmt(vnd/split.size)+" each":"")}
+ const vnd=$("cur").value==="MYR"?v*S.rate:v;$("conv").textContent=($("cur").value==="MYR"?"≈ "+fmt(vnd):"≈ "+fmtM(vnd/S.rate))+(split.size?" · "+fmt(vnd/split.size)+" each":"")}
 $("amt").oninput=convHint;$("cur").onchange=convHint;
-
-function compute(){
- const bal={};IDS.forEach(id=>bal[id]=0);let tot=0;
- for(const e of EX){const v=toVND(e),sp=(e.split||[]).filter(id=>IDS.includes(id));if(!sp.length||!IDS.includes(e.payer)||!(v>0))continue;
-  tot+=v;bal[e.payer]+=v;sp.forEach(id=>bal[id]-=v/sp.length)}
- const cred=IDS.filter(i=>bal[i]>1).map(i=>[i,bal[i]]).sort((a,b)=>b[1]-a[1]);
- const debt=IDS.filter(i=>bal[i]<-1).map(i=>[i,-bal[i]]).sort((a,b)=>b[1]-a[1]);
- const tx=[];let a=0,b=0;
- while(a<debt.length&&b<cred.length){const m=Math.min(debt[a][1],cred[b][1]);tx.push([debt[a][0],cred[b][0],m]);debt[a][1]-=m;cred[b][1]-=m;if(debt[a][1]<1)a++;if(cred[b][1]<1)b++}
- return {bal,tot,tx};
-}
-function render(){
- const {bal,tot,tx}=compute();
- $("tot").textContent=fmt(tot);$("totm").textContent=fmtM(tot/S.rate);
- $("avg").textContent=fmt(tot/6);$("avgm").textContent=fmtM(tot/6/S.rate);
- $("settle").innerHTML=tx.length?tx.map(([f,t,m])=>`<div class="pay"><span><b>${esc(nm(f))}</b> pays <b>${esc(nm(t))}</b></span><span class="amt">${fmt(m)}<br><span class="small mute">${fmtM(m/S.rate)}</span></span></div>`).join(""):`<p class="mute">Everyone is square. Add an expense below.</p>`;
+function compute(){const bal={};IDS.forEach(id=>bal[id]=0);let tot=0;
+ for(const e of EX){const v=toVND(e),sp=(e.split||[]).filter(id=>IDS.includes(id));if(!sp.length||!IDS.includes(e.payer)||!(v>0))continue;tot+=v;bal[e.payer]+=v;sp.forEach(id=>bal[id]-=v/sp.length)}
+ const cr=IDS.filter(i=>bal[i]>1).map(i=>[i,bal[i]]).sort((a,b)=>b[1]-a[1]),db=IDS.filter(i=>bal[i]<-1).map(i=>[i,-bal[i]]).sort((a,b)=>b[1]-a[1]);
+ const tx=[];let a=0,b=0;while(a<db.length&&b<cr.length){const m=Math.min(db[a][1],cr[b][1]);tx.push([db[a][0],cr[b][0],m]);db[a][1]-=m;cr[b][1]-=m;if(db[a][1]<1)a++;if(cr[b][1]<1)b++}
+ return {bal,tot,tx}}
+function renderMoney(){const {bal,tot,tx}=compute();
+ $("tot").textContent=fmt(tot);$("totm").textContent=fmtM(tot/S.rate);$("avg").textContent=fmt(tot/6);$("avgm").textContent=fmtM(tot/6/S.rate);
+ $("settle").innerHTML=tx.length?tx.map(([f,t,m])=>`<div class="pay"><span><b>${esc(nm(f))}</b> → <b>${esc(nm(t))}</b></span><span class="amt">${fmt(m)}<br><span class="small muted">${fmtM(m/S.rate)}</span></span></div>`).join(""):`<p class="muted" style="margin:0">Everyone is square.</p>`;
  const mx=Math.max(1,...IDS.map(i=>Math.abs(bal[i])));
- $("bals").innerHTML=IDS.map(i=>{const v=bal[i],w=Math.abs(v)/mx*50;return `<div class="bal"><span>${esc(nm(i))}</span><div class="bar"><i style="${v>=0?`left:50%;width:${w}%;background:var(--ok)`:`right:50%;width:${w}%;background:var(--red)`}"></i></div><span class="small" style="white-space:nowrap;text-align:right">${v>=0?"+":"−"}${fmt(Math.abs(v))}</span></div>`}).join("");
+ $("bals").innerHTML=IDS.map(i=>{const v=bal[i],w=Math.abs(v)/mx*50;return `<div class="bal"><span>${esc(nm(i))}</span><div class="bar"><i style="${v>=0?`left:50%;width:${w}%;background:var(--ok)`:`right:50%;width:${w}%;background:var(--bad)`}"></i></div><span class="small" style="white-space:nowrap;text-align:right">${v>=0?"+":"−"}${fmt(Math.abs(v))}</span></div>`}).join("");
  const ex=[...EX].sort((a,b)=>(b.ts||0)-(a.ts||0));
- $("list").innerHTML=ex.length?ex.map(e=>{const sp=e.split||[];return `<div class="exp"><span><span class="cat">${esc(e.cat||"Other")}</span>${esc(e.desc)}</span><span class="amt">${e.cur==="MYR"?esc(fmtM(+e.amt))+"<br><span class='small mute'>"+fmt(toVND(e))+"</span>":fmt(+e.amt)}</span><span class="meta">${esc(nm(e.payer))} paid · split ${sp.length===6?"by all 6":"by "+sp.map(s=>esc(nm(s))).join(", ")} · ${esc(e.day)} Dec · <button class="lnk" data-del="${esc(e.id)}">Delete</button></span></div>`}).join(""):`<p class="mute">No expenses yet. The first Grab from the airport is a good start.</p>`;
-}
-
-let tt;function toast(msg,undo){const t=$("toast");t.innerHTML="";const s=document.createElement("span");s.textContent=msg;t.append(s);
- if(undo){const u=document.createElement("button");u.textContent="Undo";u.onclick=async()=>{t.hidden=true;if(!lastDel)return;const x=lastDel;lastDel=null;EX.push(x);render();try{await API.add(x)}catch(err){fail(err)}};t.append(u)}
- t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,5000)}
-const fail=err=>toast("Couldn't save, check your connection: "+(err&&err.message||err));
-
-$("list").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;const x=EX.find(z=>z.id===b.dataset.del);if(!x)return;
- lastDel=x;EX=EX.filter(z=>z!==x);render();toast("Deleted “"+x.desc+"”",true);
- try{await API.del(x.id)}catch(err){fail(err)}};
-
-$("f").onsubmit=async e=>{e.preventDefault();
- const amt=parseFloat($("amt").value.replace(/,/g,""));
- if(!(amt>0)){toast("Enter an amount above 0");return}
- if(!split.size){toast("Pick at least one person to split with");return}
+ $("list").innerHTML=ex.length?ex.map(e=>{const sp=e.split||[];return `<div class="exp"><span><span class="cat">${esc(e.cat||"Other")}</span>${esc(e.desc)}</span><span class="amt">${e.cur==="MYR"?esc(fmtM(+e.amt))+"<br><span class='small muted'>"+fmt(toVND(e))+"</span>":fmt(+e.amt)}</span><span class="meta">${esc(nm(e.payer))} paid · ${sp.length===6?"all 6":sp.map(s=>esc(nm(s))).join(", ")} · ${esc(e.day)} Dec · <button class="lnk bad" data-xdel="${esc(e.id)}">Delete</button></span></div>`}).join(""):`<p class="muted" style="margin:0">No expenses yet. The first Grab from the airport is a good start.</p>`}
+$("list").onclick=e=>{const b=e.target.closest("[data-xdel]");if(!b||needSignIn())return;const x=EX.find(z=>z.id===b.dataset.xdel);if(!x)return;
+ EX=EX.filter(z=>z!==x);renderMoney();fb.delExp(x.id).catch(fail);toast("Deleted “"+x.desc+"”",()=>{EX.push(x);renderMoney();fb.setExp(x).catch(fail)})};
+$("f").onsubmit=async e=>{e.preventDefault();if(needSignIn())return;
+ const amt=parseFloat($("amt").value.replace(/,/g,""));if(!(amt>0)){toast("Enter an amount above 0");return}if(!split.size){toast("Pick who shares it");return}
  const x={id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),desc:$("desc").value.trim()||cat,amt,cur:$("cur").value,payer:$("payer").value,split:[...split],cat,day:$("day").value,ts:Date.now()};
- EX.push(x);render();$("desc").value="";$("amt").value="";convHint();
- $("add").disabled=true;
- try{await API.add(x);toast("Added")}catch(err){EX=EX.filter(z=>z.id!==x.id);render();fail(err)}
- $("add").disabled=false};
+ EX.push(x);renderMoney();$("desc").value="";$("amt").value="";convHint();toast("Added ✓");fb.setExp(x).catch(err=>{EX=EX.filter(z=>z.id!==x.id);renderMoney();fail(err)})};
+$("saveSet").onclick=()=>{if(needSignIn())return;IDS.forEach(id=>{const v=$("n-"+id).value.trim();if(v)S.names[id]=v});const r=parseFloat($("rate").value);if(r>0)S.rate=r;
+ renderPeople();renderMoney();fb.setSettings({names:S.names,rate:S.rate}).then(()=>toast("Saved ✓"),fail)};
 
-$("saveSet").onclick=async()=>{IDS.forEach(id=>{const v=$("n-"+id).value.trim();if(v)S.names[id]=v});
- const r=parseFloat($("rate").value);if(r>0)S.rate=r;renderPeople();render();
- try{await API.settings({names:S.names,rate:S.rate});toast("Settings saved")}catch(err){fail(err)}};
+/* ================= views ================= */
+function show(v){["plan","list","money"].forEach(k=>$("v-"+k).hidden=k!==v);document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ try{history.replaceState(null,"","#"+v)}catch(_){}}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;show(b.dataset.v);scrollTo({top:b.dataset.v==="plan"?0:$("hero").offsetHeight-10,behavior:"smooth"})};
+show(["list","money"].includes(location.hash.slice(1))?location.hash.slice(1):"plan");
 
-function applySettings(v){if(!v)return;if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate}
-let unsub=[];
-function startSync(){
- $("status").textContent="Loading the group's expenses…";
- const t=setTimeout(()=>$("status").textContent="Still loading… check your internet connection.",10000);
- unsub.push(fdb.doc("trip/settings").onSnapshot(d=>{applySettings(d.exists?d.data():null);renderPeople();render()},()=>{}));
- unsub.push(fdb.collection("expenses").onSnapshot(q=>{clearTimeout(t);
-  EX=q.docs.map(d=>Object.assign({id:d.id},d.data(),{amt:+d.data().amt}));
-  $("status").textContent=q.metadata.fromCache?"Offline: showing the last copy. New expenses will sync when you're back online.":"Synced live with the group ✓";render()},
-  err=>{clearTimeout(t);$("status").textContent=err.code==="permission-denied"?"You're signed in but don't have access yet. Ask Zison to add you.":"Can't load expenses: "+err.message}));
-}
-function setGate(on){$("gate").hidden=!on;$("mwrap").hidden=on}
-renderPeople();render();
-if(FB){
- firebase.initializeApp(CFG);fdb=firebase.firestore();
- try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}
- const auth=firebase.auth();
- auth.getRedirectResult().catch(err=>toast("Sign-in failed: "+err.message));
- setGate(true);$("status").textContent="Checking sign-in…";
- auth.onAuthStateChanged(u=>{me=u;unsub.forEach(f=>f());unsub=[];
-  if(u){setGate(false);$("who").innerHTML="";const w=document.createTextNode("Signed in as "+(u.email||u.displayName)+" · ");const o=document.createElement("button");o.className="lnk";o.type="button";o.textContent="Sign out";o.onclick=()=>auth.signOut();$("who").append(w,o);startSync()}
-  else{setGate(true);EX=[];render();$("status").textContent="Not signed in."}});
- $("signin").onclick=()=>{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
-  auth.signInWithPopup(pr).catch(err=>{if(/popup|operation-not-supported|web-storage/.test(err.code||""))auth.signInWithRedirect(pr);else if(err.code!=="auth/cancelled-popup-request"&&err.code!=="auth/popup-closed-by-user")toast("Sign-in failed: "+err.message)})};
-}else{
- try{const d=JSON.parse(localStorage.getItem("vn26")||"null");if(d){applySettings(d.settings);EX=d.expenses||[]}}catch(_){}
- $("status").textContent="Preview mode: expenses are saved on this phone only.";renderPeople();render();
-}
+/* ================= auth UI ================= */
+function signIn(){if(!fb){toast("Still loading, try again in a second");return}fb.signIn()}
+document.querySelectorAll(".signin").forEach(b=>b.onclick=signIn);
+$("meBtn").onclick=()=>{if(!me)return signIn();if(confirmOut()){fb.signOut()}};
+let outArm=0;function confirmOut(){if(Date.now()-outArm<3000)return true;outArm=Date.now();toast("Tap again to sign out");return false}
+function renderMe(){const b=$("meBtn");if(me){const n=(me.displayName||me.email||"?").split(" ")[0];b.innerHTML=(okUrl(me.photoURL)?`<img src="${esc(me.photoURL)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc(n[0])}</span>`)+`<span>${esc(n)}</span>`}else b.innerHTML=`<span class="av">G</span><span>Sign in</span>`;
+ $("gate").hidden=!!me;$("mwrap").hidden=!me;
+ $("planNote").hidden=!!me;if(!me){$("planNoteTx").innerHTML="";const s=document.createElement("span");s.textContent="Sign in to tick off stops and edit the plan together. ";const a=document.createElement("button");a.className="lnk";a.type="button";a.textContent="Sign in";a.onclick=signIn;$("planNoteTx").append(s,a)}}
+
+/* ================= first paint ================= */
+renderPlan();renderLists();renderPeople();renderMoney();renderMe();
+$("status").textContent="";
+
+/* ================= firebase (loaded after first paint) ================= */
+(async()=>{
+ const V="10.14.1",B=`https://www.gstatic.com/firebasejs/${V}/`;
+ try{
+  const [A,U,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+  const app=A.initializeApp(window.FIREBASE_CONFIG);
+  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(_){db=F.getFirestore(app)}
+  const auth=U.getAuth(app);
+  const prov=new U.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
+  let subs=[];
+  fb={
+   signIn:()=>U.signInWithPopup(auth,prov).catch(err=>{if(/popup-blocked|operation-not-supported|web-storage/.test(err.code||""))U.signInWithRedirect(auth,prov);else if(!/popup-closed|cancelled-popup/.test(err.code||""))toast("Sign-in failed: "+err.message)}),
+   signOut:()=>U.signOut(auth),
+   updateDay:(d,fn)=>F.runTransaction(db,async tx=>{const ref=F.doc(db,"plan",d);const snap=await tx.get(ref);const day=snap.exists()?snap.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));fn(day);tx.set(ref,day)}),
+   setTodo:x=>F.setDoc(F.doc(db,"todos",x.id),{t:x.t,n:x.n||"",done:!!x.done,ts:x.ts||Date.now()}),
+   delTodo:id=>F.deleteDoc(F.doc(db,"todos",id)),
+   setExp:x=>{const {id,...r}=x;r.by=me&&(me.displayName||me.email)||"";return F.setDoc(F.doc(db,"expenses",id),r)},
+   delExp:id=>F.deleteDoc(F.doc(db,"expenses",id)),
+   setSettings:v=>F.setDoc(F.doc(db,"trip","settings"),v)
+  };
+  U.getRedirectResult(auth).catch(err=>toast("Sign-in failed: "+err.message));
+  U.onAuthStateChanged(auth,u=>{me=u;subs.forEach(f=>f());subs=[];renderMe();
+   if(!u){TODOS=null;EX=[];renderLists();renderMoney();$("status").textContent="";return}
+   $("status").textContent="Loading…";
+   const slow=setTimeout(()=>$("status").textContent="Still loading… check your internet connection.",10000);
+   subs.push(F.onSnapshot(F.collection(db,"plan"),q=>{
+     if(q.empty&&!q.metadata.fromCache){DEF_DAYS.forEach(d=>F.setDoc(F.doc(db,"plan",d.d),d).catch(()=>{}));return}
+     if(q.empty)return;
+     const got={};q.docs.forEach(s=>got[s.id]=s.data());
+     DAYS=DEF_DAYS.map(d=>got[d.d]?Object.assign({},d,got[d.d],{stops:got[d.d].stops||[]}):JSON.parse(JSON.stringify(d)));
+     ls.set("vn26plan",DAYS);if(!$("sheet").open)renderPlan()},err=>$("status").textContent="Plan: "+err.message));
+   subs.push(F.onSnapshot(F.collection(db,"todos"),q=>{
+     if(q.empty&&!q.metadata.fromCache){DEF_TODOS.forEach(([t,n],i)=>F.setDoc(F.doc(db,"todos","t"+i),{t,n,done:false,ts:i}).catch(()=>{}));return}
+     TODOS=q.docs.map(s=>Object.assign({id:s.id},s.data()));renderLists()},()=>{}));
+   subs.push(F.onSnapshot(F.doc(db,"trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate}renderPeople();renderMoney()},()=>{}));
+   subs.push(F.onSnapshot(F.collection(db,"expenses"),q=>{clearTimeout(slow);EX=q.docs.map(s=>Object.assign({id:s.id},s.data(),{amt:+s.data().amt}));renderMoney();
+     $("status").textContent=q.metadata.fromCache?"Offline: showing the last copy. Changes sync when you're back online.":"Synced live with the group ✓"},
+     err=>{clearTimeout(slow);$("status").textContent=err.code==="permission-denied"?"No access to the group's data. Check the Firestore rules.":"Can't load: "+err.message}));
+  });
+ }catch(err){$("status").textContent="Couldn't load sync ("+(err.message||err)+"). The plan still works offline.";}
+})();
 }
 </script>
 </body>
