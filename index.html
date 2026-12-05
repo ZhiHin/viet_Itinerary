@@ -215,6 +215,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .join input{text-transform:uppercase;letter-spacing:.1em;font-weight:700}
 .join button{border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:800;padding:0 18px}
 main{padding-bottom:64px}
+.last{margin:0 2px 6px;font-size:12px;color:var(--mute)}
+.lastall{margin:14px 0 0;font-size:13px;color:var(--mute);background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:var(--sh)}.lastall span{white-space:nowrap}
+.hist{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.hist:first-of-type{border-top:0}.hist span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 6px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
 </head>
@@ -234,6 +237,7 @@ main{padding-bottom:64px}
   <nav class="chips" aria-label="Days"><div class="wrap" id="chips"></div></nav>
   <div class="wrap">
    <div class="banner" id="planNote" hidden><span id="planNoteTx"></span></div>
+   <p class="lastall" id="lastAll" hidden></p>
    <div id="days"></div>
   </div>
  </section>
@@ -438,7 +442,7 @@ document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{i
 
 /* ================= state ================= */
 let DAYS=ls.get("vn26plan",null)||JSON.parse(JSON.stringify(DEF_DAYS));
-let S={names:Object.fromEntries(IDS.map((id,i)=>[id,DEF_NAMES[i]])),rate:6200},EX=[],MEMS=[],MEMBERS=[],REQS=[],INVITES=[];
+let S={names:Object.fromEntries(IDS.map((id,i)=>[id,DEF_NAMES[i]])),rate:6200},EX=[],MEMS=[],MEMBERS=[],REQS=[],INVITES=[],HIST=[];
 let me=null,M=null,adminUid=undefined,fb=null,CUR=ls.get("vn26cur","MYR"),MKT=ls.get("vn26mkt",null);
 const nm=id=>S.names[id]||id;
 const isAdmin=()=>!!(M&&M.role==="admin");
@@ -474,7 +478,7 @@ function renderPlan(force){
  $("days").innerHTML=DAYS.map(d=>{const done=d.stops.filter(s=>s.done).length;
   return `<article class="day" id="d${esc(d.d)}">
   <div class="cover">${imgTag("",d.img)}<span class="city">${esc(d.c)}</span>${done?`<span class="prog">${done}/${d.stops.length} done</span>`:""}<div class="cap"><div class="when">${esc(d.w)} ${esc(d.d)} Dec</div><h2>${esc(d.t)}</h2></div></div>
-  ${d.g?`<p class="goal">${esc(d.g)}</p>`:""}
+  ${d.g?`<p class="goal">${esc(d.g)}</p>`:""}${d.lastAt?`<p class="last">✎ Last change: <b>${esc(d.lastBy||"Someone")}</b> · ${esc(when(d.lastAt))}</p>`:""}
   <ol class="tl${d.stops.length?"":" empty"}" data-day="${esc(d.d)}">${d.stops.map(s=>`<li class="stop${s.done?" done":""}" data-id="${esc(s.id)}">
    <button type="button" class="ck" data-tick="${esc(d.d)}|${esc(s.id)}" aria-label="${s.done?"Mark not done":"Mark done"}: ${esc(s.w)}" aria-pressed="${!!s.done}">${CHECK}</button>
    <div class="sc${ed?" hasgrip":""}">${s.tm?`<span class="tm">${esc(s.tm)}</span>`:"<span></span>"}${ed?`<button type="button" class="grip" aria-label="Drag to move ${esc(s.w)}">${GRIP}</button>`:""}<h3>${esc(s.w)}</h3>${s.n?`<p>${esc(s.n)}</p>`:""}
@@ -482,6 +486,8 @@ function renderPlan(force){
     <div class="acts">${s.tag?`<span class="tag">${esc(s.tag)}</span>`:""}${s.q?`<a class="btn map" href="${MAP(s.q)}" target="_blank" rel="noopener">📍 Map</a>`:""}${ed?`<button type="button" class="btn" data-edit="${esc(d.d)}|${esc(s.id)}">✎ Edit</button>`:""}</div>
    </div></li>`).join("")}</ol>
   ${ed?`<button type="button" class="add" data-addstop="${esc(d.d)}">+ Add a stop</button>`:""}</article>`}).join("");
+ const L=DAYS.filter(d=>d.lastAt).sort((a,b)=>b.lastAt-a.lastAt)[0];$("lastAll").hidden=!L;
+ if(L)$("lastAll").innerHTML=`✎ Last change: <b>${esc(L.lastBy||"Someone")}</b> ${esc(L.lastWhat||"")} <span>(${esc(L.w)} ${esc(L.d)} Dec · ${esc(when(L.lastAt))})</span>`;
  watchImgs($("days"));spy();if(ed)setupSort();
 }
 /* scroll spy: only scrolls the chip row sideways, never the page (this was the mobile scroll bug) */
@@ -499,15 +505,20 @@ function setupSort(){loadSortable().then(Sortable=>{document.querySelectorAll(".
   onEnd:ev=>{dragging=false;const from=ev.from.dataset.day,to=ev.to.dataset.day,id=ev.item.dataset.id;if(from===to&&ev.oldIndex===ev.newIndex)return;moveStop(from,to,id,ev.newIndex)}})})}).catch(()=>{})}
 const dayOf=d=>DAYS.find(x=>x.d===d);
 function moveStop(from,to,id,idx){const a=dayOf(from),b=dayOf(to);const i=a.stops.findIndex(s=>s.id===id);if(i<0)return;const [s]=a.stops.splice(i,1);b.stops.splice(idx,0,s);
+ const what=from===to?`moved “${s.w}” to position ${idx+1}`:`moved “${s.w}” from ${a.w} ${a.d} Dec to ${b.w} ${b.d} Dec`;const st=stamp(()=>{},what);st(a);if(b!==a)st(b);
  ls.set("vn26plan",DAYS);renderPlan(true);toast(from===to?"Moved":`Moved to ${b.w} ${b.d} Dec`);
- if(fb)fb.moveStop(from,to,id,idx).catch(fail)}
+ if(fb)fb.moveStop(from,to,id,idx,{lastBy:a.lastBy,lastUid:a.lastUid,lastAt:a.lastAt,lastWhat:what}).then(()=>fb.log({day:to,what}).catch(()=>{}),fail)}
 
 function needMember(perm){if(!me){toast("Sign in first");show("set");return true}if(!M){toast("Waiting for Zhi Hin to let you in");show("set");return true}
  if(perm&&!can(perm)){toast("You don't have permission for that. Ask Zhi Hin.");return true}return false}
-async function changeDay(d,fn){const day=dayOf(d);fn(day);ls.set("vn26plan",DAYS);renderPlan();if(fb)try{await fb.updateDay(d,fn)}catch(err){fail(err)}}
+const when=ts=>new Date(ts).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const myName=()=>nm(myPid())||(me&&me.displayName)||"Someone";
+const stamp=(fn,what)=>day=>{fn(day);day.lastBy=myName();day.lastUid=me?me.uid:"";day.lastAt=Date.now();day.lastWhat=what};
+async function changeDay(d,fn,what){const f=stamp(fn,what);const day=dayOf(d);f(day);ls.set("vn26plan",DAYS);renderPlan();
+ if(fb)try{await fb.updateDay(d,f);fb.log({day:d,what}).catch(()=>{})}catch(err){fail(err)}}
 $("days").onclick=e=>{
  const t=e.target.closest("[data-tick]"),ed=e.target.closest("[data-edit]"),ad=e.target.closest("[data-addstop]");
- if(t){if(needMember("plan"))return;const [d,id]=t.dataset.tick.split("|");changeDay(d,day=>{const s=day.stops.find(x=>x.id===id);if(s)s.done=!s.done})}
+ if(t){if(needMember("plan"))return;const [d,id]=t.dataset.tick.split("|");const st=dayOf(d).stops.find(x=>x.id===id);if(!st)return;const target=!st.done;changeDay(d,day=>{const s=day.stops.find(x=>x.id===id);if(s)s.done=target},`${target?"ticked":"unticked"} “${st.w}”`)}
  if(ed){if(needMember("plan"))return;const [d,id]=ed.dataset.edit.split("|");openSheet(d,id)}
  if(ad){if(needMember("plan"))return;openSheet(ad.dataset.addstop,null)}};
 let editing=null;
@@ -519,13 +530,16 @@ function sortKey(tm){const m=/(\d{1,2}):(\d{2})/.exec(tm||"");if(m)return +m[1]*
 $("sf").onsubmit=e=>{e.preventDefault();const {d,id}=editing;const v={tm:$("sTm").value.trim(),w:$("sW").value.trim(),n:$("sN").value.trim(),q:$("sQ").value.trim(),pUrl:$("sP").value.trim()};
  if(!v.w){$("sW").focus();return}if(v.pUrl&&!okUrl(v.pUrl)){toast("Photo link must start with https://");return}
  $("sheet").close();
+ const prev=id&&dayOf(d).stops.find(x=>x.id===id);let what;
+ if(!prev)what=`added “${v.w}”${v.tm?" at "+v.tm:""}`;else{const ch=[];if(prev.w!==v.w)ch.push(`title “${prev.w}” → “${v.w}”`);if(prev.tm!==v.tm)ch.push(`time ${prev.tm||"none"} → ${v.tm||"none"}`);if(prev.n!==v.n)ch.push("notes");if(prev.q!==v.q)ch.push("map");if((okUrl(prev.p)?prev.p:"")!==v.pUrl)ch.push("photo");
+  if(!ch.length){toast("No changes");return}what=`edited “${v.w}”: ${ch.join(", ")}`}
  changeDay(d,day=>{let s=id&&day.stops.find(x=>x.id===id);
   if(!s){s={id:"s"+uid8(),done:false,tag:"",p:""};const k=sortKey(v.tm);let at=day.stops.findIndex(x=>sortKey(x.tm)>k);day.stops.splice(at<0?day.stops.length:at,0,s)}
-  s.tm=v.tm;s.w=v.w;s.n=v.n;s.q=v.q;if(v.pUrl)s.p=v.pUrl;else if(okUrl(s.p))s.p=""});
+  s.tm=v.tm;s.w=v.w;s.n=v.n;s.q=v.q;if(v.pUrl)s.p=v.pUrl;else if(okUrl(s.p))s.p=""},what);
  toast(id?"Saved":"Stop added")};
 $("sDel").onclick=()=>{const {d,id}=editing;const day=dayOf(d);const i=day.stops.findIndex(x=>x.id===id);if(i<0)return;const old=day.stops[i];$("sheet").close();
- changeDay(d,day=>{day.stops=day.stops.filter(x=>x.id!==id)});
- toast("Stop deleted",()=>changeDay(d,day=>{if(!day.stops.some(x=>x.id===old.id))day.stops.splice(Math.min(i,day.stops.length),0,old)}))};
+ changeDay(d,day=>{day.stops=day.stops.filter(x=>x.id!==id)},`deleted “${old.w}”`);
+ toast("Stop deleted",()=>changeDay(d,day=>{if(!day.stops.some(x=>x.id===old.id))day.stops.splice(Math.min(i,day.stops.length),0,old)},`restored “${old.w}”`))};
 
 /* ================= money ================= */
 const toVND=e=>e.cur==="MYR"?(+e.amt)*S.rate:+e.amt;
@@ -653,6 +667,7 @@ function renderSet(){const b=$("setBody");
    <button class="go" type="button" id="mkInv">Create invite code</button>
    <div id="invList" style="margin-top:12px">${INVITES.length?INVITES.sort((a,b)=>b.ts-a.ts).map(v=>{const link=location.origin+location.pathname+"?invite="+v.id;return `<div class="mem" style="grid-template-columns:minmax(0,1fr)"><div><span class="code">${esc(v.id)}</span> <span class="badge">${v.usedBy?"used":"not used yet"}</span><div class="sub" style="margin-top:6px">For ${esc(nm(v.pid))} · ${PERMS.filter(([k])=>v.perms&&v.perms[k]).map(([,l])=>l).join(", ")||"view only"}</div>
     <div class="mrow">${v.usedBy?"":`<button class="btn" type="button" data-copy="${esc(link)}">Copy invite link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Join our Vietnam trip page: "+link+" (code "+v.id+")")}" target="_blank" rel="noopener">Send on WhatsApp</a>`}<button class="btn" type="button" data-invdel="${esc(v.id)}">Remove</button></div></div></div>`}).join(""):`<p class="small muted">No codes yet.</p>`}</div></div>`;
+  h+=`<div class="card"><h2>Plan history</h2><p class="small muted" style="margin:-6px 0 6px">Every change to the plan, newest first. Only you can see this.</p>${HIST.length?HIST.map(x=>{const dd=DEF_DAYS.find(z=>z.d===x.day);return `<div class="hist"><div><b>${esc(x.name||"Someone")}</b> ${esc(x.what)}</div><span>${esc(dd?dd.w+" "+dd.d+" Dec":"")} · ${esc(when(x.ts))}</span></div>`}).join(""):`<p class="small muted">No changes yet.</p>`}</div>`;
   if(REQS.length)h+=`<div class="card"><h2>Waiting for approval</h2>${REQS.map(r=>`<div class="mem">${avatar(r.photo,r.name)}<div><b>${esc(r.name||"Someone")}</b><div class="sub">${esc(r.email||"")}</div><div class="mrow"><select data-rpid="${esc(r.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("")}</select><button class="btn map" type="button" data-approve="${esc(r.id)}">Approve</button><button class="btn" type="button" data-reject="${esc(r.id)}">Dismiss</button></div></div></div>`).join("")}</div>`;
   h+=`<div class="card"><h2>Members and permissions</h2>${MEMBERS.map(x=>{const self=x.id===me.uid;return `<div class="mem">${avatar(x.photo,x.name)}<div><b>${esc(x.name||nm(x.pid))}${x.role==="admin"?'<span class="badge admin">Admin</span>':""}</b><div class="sub">${esc(x.email||"Invite code")} · is <b>${esc(nm(x.pid))}</b></div>
    ${x.role==="admin"?`<div class="sub" style="margin-top:6px">Admins can do everything.</div>`:`<div class="mrow"><select data-mpid="${esc(x.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}" ${i===x.pid?"selected":""}>${esc(nm(i))}</option>`).join("")}</select></div>
@@ -726,9 +741,10 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
    async claimAdmin(pid){const b=F.writeBatch(db);b.set(D("trip","admin"),{uid:me.uid});b.set(D("members",me.uid),{role:"admin",pid,perms:{},...profile(),joined:Date.now()});await b.commit();
     const s=await F.getDoc(D("trip","settings"));if(!s.exists())await F.setDoc(D("trip","settings"),{names:S.names,rate:S.rate})},
    updateDay:(d,fn)=>F.runTransaction(db,async tx=>{const ref=D("plan",d);const s=await tx.get(ref);const day=s.exists()?s.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));fn(day);tx.set(ref,day)}),
-   moveStop:(from,to,id,idx)=>F.runTransaction(db,async tx=>{const ra=D("plan",from),rb=D("plan",to);const sa=await tx.get(ra),sb=from===to?sa:await tx.get(rb);
+   moveStop:(from,to,id,idx,stampv)=>F.runTransaction(db,async tx=>{const ra=D("plan",from),rb=D("plan",to);const sa=await tx.get(ra),sb=from===to?sa:await tx.get(rb);
      const get=(s,d)=>s.exists()?s.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));const a=get(sa,from),b=from===to?a:get(sb,to);
-     const i=a.stops.findIndex(s=>s.id===id);if(i<0)return;const [s]=a.stops.splice(i,1);b.stops.splice(Math.min(idx,b.stops.length),0,s);tx.set(ra,a);if(from!==to)tx.set(rb,b)}),
+     const i=a.stops.findIndex(s=>s.id===id);if(i<0)return;const [s]=a.stops.splice(i,1);b.stops.splice(Math.min(idx,b.stops.length),0,s);Object.assign(a,stampv);Object.assign(b,stampv);tx.set(ra,a);if(from!==to)tx.set(rb,b)}),
+   log:v=>F.setDoc(D("planLog","l"+uid8()),{...v,uid:me.uid,name:myName(),ts:Date.now()}),
    saveExp:x=>{const {id,...r}=x;return F.setDoc(D("expenses",id),r)},
    delExp:id=>F.deleteDoc(D("expenses",id)),
    setMyName:(pid,v)=>F.updateDoc(D("trip","settings"),{["names."+pid]:v}),
@@ -765,6 +781,7 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
    if(isAdmin()){
     subs.push(F.onSnapshot(C("members"),q=>{MEMBERS=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
     subs.push(F.onSnapshot(C("requests"),q=>{REQS=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
+    subs.push(F.onSnapshot(F.query(C("planLog"),F.orderBy("ts","desc"),F.limit(150)),q=>{HIST=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
     subs.push(F.onSnapshot(C("invites"),q=>{INVITES=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
    }}
   let mUnsub=null,reqSent=null;

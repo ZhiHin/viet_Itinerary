@@ -57,6 +57,12 @@ service cloud.firestore {
       allow write: if can('plan');
     }
 
+    // Plan change history: anyone who can edit the plan writes entries; only the admin reads them.
+    match /planLog/{id} {
+      allow read: if isAdmin();
+      allow create: if can('plan') && request.resource.data.uid == request.auth.uid;
+    }
+
     match /expenses/{id} {
       allow read: if isMember();
       allow create: if can('expEditAll') || (can('expAdd') && request.resource.data.uid == request.auth.uid);
