@@ -225,7 +225,7 @@ main{padding-bottom:64px}
 <header class="hero" id="hero">
  <div class="top"><span class="brand">VN · 2026</span><button class="me" id="meBtn" type="button"><span class="av">G</span><span>Sign in</span></button></div>
  <div class="wrap">
-  <h1>Vietnam with the six of us</h1>
+  <h1>Our Vietnam trip</h1>
   <p>Da Nang · Hoi An · Ho Chi Minh City</p>
   <div class="pills"><span class="pill hot" id="count">9 to 14 Dec</span><span class="pill">6 days</span><span class="pill">✈ DAD → SGN · Sat 12:35</span></div>
  </div>
@@ -417,7 +417,7 @@ const RAW=[
 
 const DEF_DAYS=RAW.map(d=>({d:d.d,w:d.w,c:d.c,t:d.t,g:d.g,img:d.img,stops:d.s.map(([tm,w,n,q,tag,p],i)=>({id:"s"+d.d+"_"+i,tm,w,n:n||"",q:q||"",tag:tag||"",p:p||"",done:false}))}));
 const CATS=["Grab","Food","Hotel","Tickets","Flight","Nails/Spa","Shopping","Other"];
-const IDS=["p1","p2","p3","p4","p5","p6"],DEF_NAMES=["Boy 1","Boy 2","Boy 3","Girl 1","Girl 2","Girl 3"];
+let IDS=["p1","p2","p3","p4","p5","p6"];const DEF_NAMES=["Boy 1","Boy 2","Boy 3","Girl 1","Girl 2","Girl 3"];
 const PERMS=[["plan","Edit plan"],["expAdd","Add expenses"],["expEditAll","Edit everyone's expenses"],["memories","Post memories"]];
 const DEF_PERMS={plan:true,expAdd:true,expEditAll:false,memories:true};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -575,7 +575,7 @@ function renderMoney(){
  $("ptab").innerHTML=IDS.map(i=>`<tr class="${i===p?"mine":""}"><td>${esc(nm(i))}</td><td>${money(paid[i])}</td><td>${money(share[i])}</td><td class="${bal[i]>=1?"pos":bal[i]<=-1?"neg":""}">${bal[i]>=1?"+":bal[i]<=-1?"−":""}${money(Math.abs(bal[i]))}</td></tr>`).join("");
  const fd=$("fDay").value,fc=$("fCat").value;const ex=EX.filter(e=>(!fd||String(e.day)===fd)&&(!fc||e.cat===fc)).sort((a,b)=>(b.ts||0)-(a.ts||0));
  $("fSum").textContent=(fd||fc)?`${ex.length} expense${ex.length===1?"":"s"} · ${money(ex.reduce((s,e)=>s+toVND(e),0))}`:"";
- $("list").innerHTML=ex.length?ex.map(e=>{const sp=e.split||[],ok=canEditExp(e);return `<div class="exp${ok?" click":""}" ${ok?`data-eid="${esc(e.id)}" role="button" tabindex="0"`:""}><span><span class="cat">${esc(e.cat||"Other")}</span>${esc(e.desc)}</span><span class="amt">${money(toVND(e))}<br><span class="small muted">${money2(toVND(e))}</span></span><span class="meta">${esc(nm(e.payer))} paid · ${sp.length===6?"split by all 6":`split by ${sp.length}: ${sp.map(s=>esc(nm(s))).join(", ")}`} · ${esc(e.day)} Dec${ok?` · <span class="ed">✎ Edit</span>`:""}</span></div>`}).join(""):`<p class="muted" style="margin:8px 0 0">${EX.length?"Nothing matches these filters.":"No expenses yet. The first Grab from the airport is a good start."}</p>`;
+ $("list").innerHTML=ex.length?ex.map(e=>{const sp=e.split||[],ok=canEditExp(e);return `<div class="exp${ok?" click":""}" ${ok?`data-eid="${esc(e.id)}" role="button" tabindex="0"`:""}><span><span class="cat">${esc(e.cat||"Other")}</span>${esc(e.desc)}</span><span class="amt">${money(toVND(e))}<br><span class="small muted">${money2(toVND(e))}</span></span><span class="meta">${esc(nm(e.payer))} paid · ${sp.length===IDS.length?"split by everyone":`split by ${sp.length}: ${sp.map(s=>esc(nm(s))).join(", ")}`} · ${esc(e.day)} Dec${ok?` · <span class="ed">✎ Edit</span>`:""}</span></div>`}).join(""):`<p class="muted" style="margin:8px 0 0">${EX.length?"Nothing matches these filters.":"No expenses yet. The first Grab from the airport is a good start."}</p>`;
 }
 $("list").onclick=e=>{const r=e.target.closest("[data-eid]");if(r)openExp(EX.find(x=>x.id===r.dataset.eid))};
 $("list").onkeydown=e=>{if(e.key==="Enter"){const r=e.target.closest("[data-eid]");if(r)openExp(EX.find(x=>x.id===r.dataset.eid))}};
@@ -589,7 +589,7 @@ const today=()=>{const t=new Date();return t.getFullYear()===2026&&t.getMonth()=
 function renderSplit(){$("payer").innerHTML=IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join("");
  $("split").innerHTML=IDS.map(id=>`<button type="button" class="opt" data-id="${id}" aria-pressed="${split.has(id)}">${esc(nm(id))}</button>`).join("")}
 $("split").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const id=b.dataset.id;split.has(id)?split.delete(id):split.add(id);b.setAttribute("aria-pressed",split.has(id));convHint()};
-$("all").onclick=()=>{split=new Set(split.size<6?IDS:[]);renderSplit();$("payer").value=editExp?editExp.payer:(myPid()||"p1");convHint()};
+$("all").onclick=()=>{split=new Set(split.size<IDS.length?IDS:[]);renderSplit();$("payer").value=editExp?editExp.payer:(myPid()||"p1");convHint()};
 function convHint(){const v=parseFloat(($("amt").value||"").replace(/,/g,""));if(!v){$("conv").textContent="";return}
  const vnd=$("cur").value==="MYR"?v*S.rate:v;$("conv").textContent=`= ${money(vnd)} · ${money2(vnd)}`+(split.size?` · ${money(vnd/split.size)} each for ${split.size}`:"")}
 $("amt").oninput=convHint;$("cur").onchange=convHint;
@@ -637,19 +637,19 @@ $("cf").onsubmit=e=>{e.preventDefault();const t=$("cIn").value.trim();if(!t||!vi
 
 /* ================= gate (sign in / invite) ================= */
 function gateHTML(what){
- if(me&&!M)return `<div class="card gate"><h2>Almost in</h2><p class="muted">You're signed in as ${esc(me.email||"a guest")}. Ask Zhi Hin to approve you, or enter your invite code.</p>${joinHTML()}</div>`;
- return `<div class="card gate"><h2>Sign in to ${esc(what)}</h2><button class="gbtn" type="button" data-signin>${GSVG}Continue with Google</button>
- <div class="or">or use an invite code from Zhi Hin</div>${joinHTML()}
- <p class="small muted" style="margin-top:16px">Opened from WhatsApp, Instagram or Telegram? Google blocks sign-in there. Tap ⋮ or the share icon and choose <b>Open in Chrome</b> or <b>Open in Safari</b>. Invite codes work anywhere.</p></div>`}
+ if(me&&!M&&!me.isAnonymous)return `<div class="card gate"><h2>This account isn't part of the trip</h2><p class="muted">${esc(me.email||"")} isn't invited. Open the invite link Zhi Hin sent you, or type your code below.</p>${joinHTML()}<p><button class="lnk" type="button" data-out>Sign out</button></p></div>`;
+ return `<div class="card gate"><h2>Join to ${esc(what)}</h2><p class="muted">Open the invite link Zhi Hin sent you, or type your invite code.</p>${joinHTML()}
+ <p class="small muted" style="margin-top:14px">Lost access after changing phone or clearing your browser? Ask Zhi Hin for a new code. Your expenses stay safe.</p></div>`}
+const adminLogin=()=>`<p class="small muted" style="text-align:center;margin-top:28px"><button class="lnk" type="button" data-signin style="font-size:13px">Trip admin sign-in</button></p>`;
 const joinHTML=()=>`<form class="join" data-join><input name="code" maxlength="10" placeholder="CODE" autocomplete="off" value="${esc(ls.get("vn26invite","")||"")}" aria-label="Invite code"><button>Join</button></form>`;
-function bindGate(root){root.querySelectorAll("[data-signin]").forEach(b=>b.onclick=signIn);root.querySelectorAll("[data-join]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const c=f.code.value.trim().toUpperCase();if(c)redeem(c)})}
+function bindGate(root){root.querySelectorAll("[data-signin]").forEach(b=>b.onclick=signIn);root.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>fb&&fb.signOut());root.querySelectorAll("[data-join]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const c=f.code.value.trim().toUpperCase();if(c)redeem(c)})}
 function signIn(){if(!fb){toast("Still loading, try again in a second");return}fb.signIn()}
 async function redeem(code){if(!fb){toast("Still loading, try again in a second");return}if(redeem.busy)return;redeem.busy=1;ls.set("vn26invite",code);toast("Checking code…");try{await fb.redeem(code);ls.set("vn26invite","");toast("Welcome! You're in 🎉")}catch(err){ls.set("vn26invite","");toast(err.message||"That code didn't work")}finally{redeem.busy=0}}
 {const m=/[?&]invite=([A-Za-z0-9]+)/.exec(location.search);if(m){ls.set("vn26invite",m[1].toUpperCase());try{history.replaceState(null,"",location.pathname+"#set")}catch(_){}}}
 
 /* ================= settings ================= */
 function renderSet(){const b=$("setBody");
- if(!me||!M){b.innerHTML=gateHTML("join the trip")+(me&&adminUid===null&&me.email?`<div class="card"><h2>Set up as admin</h2><p class="muted">Nobody runs this trip yet. If you're Zhi Hin, claim it now and pick which person you are.</p><label for="adPid">I am</label><select id="adPid">${IDS.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("")}</select><button class="go" type="button" id="claim">Make me the admin</button></div>`:"")+(me?`<p><button class="lnk" type="button" id="outBtn">Sign out</button></p>`:"");
+ if(!me||!M){b.innerHTML=gateHTML("join the trip")+(me&&adminUid===null&&me.email?`<div class="card"><h2>Set up as admin</h2><p class="muted">Nobody runs this trip yet. If you're Zhi Hin, claim it now and pick which person you are.</p><label for="adPid">I am</label><select id="adPid">${IDS.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("")}</select><button class="go" type="button" id="claim">Make me the admin</button></div>`:"")+(me?"":adminLogin());
   bindGate(b);if($("claim"))$("claim").onclick=()=>fb.claimAdmin($("adPid").value).then(()=>toast("You're the admin ✓"),fail);if($("outBtn"))$("outBtn").onclick=()=>fb.signOut();return}
  const p=myPid(),A=isAdmin();
  let h=`<div class="card"><div class="who">${avatar(me.photoURL,nm(p))}<div><b>${esc(me.displayName||nm(p))}${A?'<span class="badge admin">Admin</span>':""}</b><span>${esc(me.email||"Joined with an invite code")}</span></div></div>
@@ -660,8 +660,10 @@ function renderSet(){const b=$("setBody");
   <p class="small muted" style="margin:4px 0 0">${MKT?`Today's market rate: 1 RM = ${Math.round(MKT.rate).toLocaleString("en-US")} ₫ (updated ${esc(MKT.date)}). Only the rate in use counts in the Money tab.`:"Loading today's market rate…"}</p>
   ${A?`<label for="rateIn">Set the rate in use</label><div class="join" style="margin-top:0"><input id="rateIn" inputmode="decimal" value="${esc(S.rate)}" style="text-transform:none;letter-spacing:0"><button type="button" id="saveRate">Save</button></div>${MKT?`<button class="lnk" type="button" id="useMkt">Use today's market rate (${Math.round(MKT.rate)})</button>`:""}`:""}</div>`;
  if(A){
-  h+=`<div class="card"><h2>People in the trip</h2><p class="small muted" style="margin:-6px 0 0">These names show everywhere. Each person can also change their own.</p>${IDS.map(i=>`<label for="pn-${i}">Person ${i.slice(1)}</label><input id="pn-${i}" maxlength="20" value="${esc(nm(i))}">`).join("")}<button class="go" type="button" id="saveNames">Save names</button></div>`;
-  h+=`<div class="card"><h2>Invite codes</h2><p class="small muted" style="margin:-6px 0 0">For friends without Gmail, or to let anyone in fast. Each code works once and links to one person.</p>
+  h+=`<div class="card"><h2>People in the trip</h2><p class="small muted" style="margin:-6px 0 0">These names show everywhere. Each person can also change their own.</p>${IDS.map((i,n)=>`<label for="pn-${i}">Person ${n+1}</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="pn-${i}" maxlength="20" value="${esc(nm(i))}" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" class="btn" data-prm="${i}" style="background:var(--bg);color:var(--bad);border:1px solid var(--line)">Remove</button></div>`).join("")}
+   <label for="pnNew">Add a person</label><div class="join" style="margin-top:0"><input id="pnNew" maxlength="20" placeholder="Name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="addPerson">Add</button></div>
+   <button class="go" type="button" id="saveNames">Save names</button></div>`;
+  h+=`<div class="card"><h2>Invite codes</h2><p class="small muted" style="margin:-6px 0 0">The only way in for friends. Each code works once and links to one person. If someone changes phone, make them a new code for the same person.</p>
    <label for="invPid">Code for</label><select id="invPid">${IDS.map(i=>`<option value="${i}" ${i===invPidSel?"selected":""}>${esc(nm(i))}</option>`).join("")}</select>
    <div class="perms" id="invPerms">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!DEF_PERMS[k]}">${l}</button>`).join("")}</div>
    <button class="go" type="button" id="mkInv">Create invite code</button>
@@ -681,7 +683,13 @@ function renderSet(){const b=$("setBody");
  if(!A)return;
  $("saveRate").onclick=()=>{const r=parseFloat($("rateIn").value.replace(/,/g,""));if(!(r>0)){toast("Enter a number");return}S.rate=r;fb.setRate(r).then(()=>{toast("Rate saved ✓");renderSet()},fail)};
  if($("useMkt"))$("useMkt").onclick=()=>{$("rateIn").value=Math.round(MKT.rate)};
- $("saveNames").onclick=()=>{IDS.forEach(i=>{const v=$("pn-"+i).value.trim();if(v)S.names[i]=v});renderAllNames();fb.setNames(S.names).then(()=>toast("Names saved ✓"),fail)};
+ $("addPerson").onclick=()=>{const v=$("pnNew").value.trim();if(!v){$("pnNew").focus();return}const id="p"+uid8();S.names[id]=v;const ppl=[...IDS,id];fb.setPeople(ppl,S.names).then(()=>{IDS=ppl;toast(v+" added ✓");renderAllNames();renderSet()},fail)};
+ b.querySelectorAll("[data-prm]").forEach(x=>x.onclick=()=>{const id=x.dataset.prm;
+  const used=EX.some(e=>e.payer===id||(e.split||[]).includes(id)),linked=MEMBERS.some(m=>m.pid===id);
+  if(used){toast(nm(id)+" is in some expenses. Edit or delete those first.");return}if(linked){toast("A member is linked to "+nm(id)+". Remove or move that member first.");return}
+  if(IDS.length<=1)return;if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent="Sure?";return}
+  const ppl=IDS.filter(i=>i!==id);fb.setPeople(ppl,S.names).then(()=>{IDS=ppl;toast("Removed");renderAllNames();renderSet()},fail)});
+ $("saveNames").onclick=()=>{IDS.forEach(i=>{const v=$("pn-"+i).value.trim();if(v)S.names[i]=v});renderAllNames();fb.setPeople(IDS,S.names).then(()=>toast("Names saved ✓"),fail)};
  b.querySelectorAll(".perms").forEach(g=>g.onclick=e=>{const x=e.target.closest(".perm");if(x)x.setAttribute("aria-pressed",x.getAttribute("aria-pressed")!=="true")});
  const readPerms=g=>Object.fromEntries(PERMS.map(([k])=>[k,g.querySelector(`[data-p="${k}"]`).getAttribute("aria-pressed")==="true"]));
  $("invPid").onchange=e=>invPidSel=e.target.value;
@@ -748,7 +756,7 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
    saveExp:x=>{const {id,...r}=x;return F.setDoc(D("expenses",id),r)},
    delExp:id=>F.deleteDoc(D("expenses",id)),
    setMyName:(pid,v)=>F.updateDoc(D("trip","settings"),{["names."+pid]:v}),
-   setNames:n=>F.updateDoc(D("trip","settings"),{names:n}),
+   setPeople:(p,n)=>F.updateDoc(D("trip","settings"),{people:p,names:n}),
    setRate:r=>F.updateDoc(D("trip","settings"),{rate:r}),
    mkInvite:(code,v)=>F.setDoc(D("invites",code),v),
    delInvite:code=>F.deleteDoc(D("invites",code)),
@@ -774,13 +782,12 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
      if(q.empty)return;const got={};q.docs.forEach(s=>got[s.id]=s.data());
      DAYS=DEF_DAYS.map(d=>got[d.d]?Object.assign({},d,got[d.d],{stops:got[d.d].stops||[]}):JSON.parse(JSON.stringify(d)));ls.set("vn26plan",DAYS);
      if(!dragging&&!$("sheet").open)renderPlan()},()=>{}));
-   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate}renderMe();renderAllNames()},()=>{}));
+   subs.push(F.onSnapshot(D("trip","settings"),s=>{const v=s.exists()?s.data():null;if(v){if(v.names)Object.assign(S.names,v.names);if(v.rate>0)S.rate=+v.rate;if(Array.isArray(v.people)&&v.people.length)IDS=v.people.slice()}renderMe();renderAllNames()},()=>{}));
    subs.push(F.onSnapshot(C("expenses"),q=>{clearTimeout(slow);EX=q.docs.map(s=>Object.assign({id:s.id},s.data(),{amt:+s.data().amt}));renderMoney();
      $("status").textContent=q.metadata.fromCache?"Offline: showing the last copy. Changes sync when you're back online.":""},err=>{clearTimeout(slow);$("status").textContent="Can't load expenses: "+err.message}));
    subs.push(F.onSnapshot(F.query(C("memories"),F.orderBy("ts","desc")),q=>{MEMS=q.docs.map(s=>({id:s.id,...s.data()}));if(!$("v-mem").hidden)renderMems()},()=>{}));
    if(isAdmin()){
     subs.push(F.onSnapshot(C("members"),q=>{MEMBERS=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
-    subs.push(F.onSnapshot(C("requests"),q=>{REQS=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
     subs.push(F.onSnapshot(F.query(C("planLog"),F.orderBy("ts","desc"),F.limit(150)),q=>{HIST=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
     subs.push(F.onSnapshot(C("invites"),q=>{INVITES=q.docs.map(s=>({id:s.id,...s.data()}));safeSet()},()=>{}));
    }}
@@ -789,9 +796,9 @@ show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(
    if(!u){adminUid=undefined;refreshAll();return}
    try{const a=await F.getDoc(D("trip","admin"));adminUid=a.exists()?a.data().uid:null}catch(_){adminUid=undefined}
    mUnsub=F.onSnapshot(D("members",u.uid),s=>{const was=M&&M.role+JSON.stringify(M.perms)+M.pid;M=s.exists()?s.data():null;
-     if(M){F.deleteDoc(D("requests",u.uid)).catch(()=>{});if(u.email&&(M.email!==u.email||M.photo!==(u.photoURL||"")))F.updateDoc(D("members",u.uid),profile()).catch(()=>{});
+     if(M){if(u.email&&(M.email!==u.email||M.photo!==(u.photoURL||"")))F.updateDoc(D("members",u.uid),profile()).catch(()=>{});
       const now=M.role+JSON.stringify(M.perms)+M.pid;if(was&&was!==now){stopAll()}startData()}
-     else{stopAll();if(!u.isAnonymous&&reqSent!==u.uid){reqSent=u.uid;F.setDoc(D("requests",u.uid),{...profile(),ts:Date.now()}).catch(()=>{})}const code=ls.get("vn26invite","");if(code&&!redeem.busy)redeem(code)}
+     else{stopAll();const code=ls.get("vn26invite","");if(code&&!redeem.busy)redeem(code)}
      refreshAll()},()=>{M=null;refreshAll()});
   });
  }catch(err){$("status").textContent="Couldn't load sync ("+(err.message||err)+"). The plan still works offline.";}

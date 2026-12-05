@@ -45,13 +45,6 @@ service cloud.firestore {
         && onlyChanges(['usedBy']) && request.resource.data.usedBy == request.auth.uid);
     }
 
-    // Google sign-ins waiting for approval.
-    match /requests/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if signedIn() && request.auth.uid == uid;
-      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
-    }
-
     match /plan/{day} {
       allow read: if isMember();
       allow write: if can('plan');
