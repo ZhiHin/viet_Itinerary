@@ -11,6 +11,8 @@ service cloud.firestore {
       && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() == 'fe312a2e82791c6432fc22a9663d8c3cc44d7eab588034a3d90a188d971dc9a3'; }
     function isAdmin() { return superAdmin() || (isMember() && me().role == 'admin'); }
     function can(p) { return superAdmin() || (isMember() && (me().role == 'admin' || me().perms.get(p, false) == true)); }
+    // A group link or trip code is open if it's switched on and (if it has an end time) not expired yet.
+    function groupOpen(g) { return g.active == true && (g.get('until', null) == null || request.time.toMillis() < g.until); }
     function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
 
     // Who the admin is. The first person to claim it becomes admin; it can't be changed from the site.
@@ -55,7 +57,7 @@ service cloud.firestore {
             && request.resource.data.perms == get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.perms)
         || (signedIn() && request.auth.uid == uid && request.resource.data.role == 'member'
             && request.resource.data.group is string
-            && get(/databases/$(database)/documents/groupInvites/$(request.resource.data.group)).data.active == true
+            && groupOpen(get(/databases/$(database)/documents/groupInvites/$(request.resource.data.group)).data)
             && request.resource.data.perms == get(/databases/$(database)/documents/groupInvites/$(request.resource.data.group)).data.perms
             && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.pid)).data.uid == uid);
       allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && onlyChanges(['name', 'email', 'photo']));

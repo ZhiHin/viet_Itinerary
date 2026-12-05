@@ -691,7 +691,7 @@ function gateHTML(what){
  return `<div class="card gate"><h2>${what==="join the trip"?"Our Vietnam trip 🇻🇳":"Join to "+esc(what)}</h2><p class="muted">${what==="join the trip"?"This page is just for our group. Open the invite link Zhi Hin sent you, or type your invite code.":"Open the invite link Zhi Hin sent you, or type your invite code."}</p>${joinHTML()}
  <p class="small muted" style="margin-top:14px">Lost access after changing phone or clearing your browser? Ask Zhi Hin for a new code. Your expenses stay safe.</p></div>`}
 const adminLogin=()=>`<p class="small muted" style="text-align:center;margin-top:28px"><button class="lnk" type="button" data-signin style="font-size:13px">Trip admin sign-in</button></p>`;
-const joinHTML=()=>`<form class="join" data-join><input name="code" maxlength="10" placeholder="CODE" autocomplete="off" value="${esc(ls.get("vn26invite","")||"")}" aria-label="Invite code"><button>Join</button></form>`;
+const joinHTML=()=>`<form class="join" data-join><input name="code" maxlength="20" placeholder="CODE" autocomplete="off" value="${esc(ls.get("vn26invite","")||"")}" aria-label="Invite code"><button>Join</button></form>`;
 function bindGate(root){root.querySelectorAll("[data-joinstart]").forEach(b=>b.onclick=startJoin);root.querySelectorAll("[data-signin]").forEach(b=>b.onclick=signIn);root.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>fb&&fb.signOut());root.querySelectorAll("[data-switch]").forEach(b=>b.onclick=async()=>{if(!fb)return;await fb.signOut();signIn()});root.querySelectorAll("[data-join]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const c=f.code.value.trim().toUpperCase();if(c)redeem(c)})}
 async function startJoin(){if(!fb){toast("Still loading, try again in a second");return}show("set");const b=$("setBody");b.innerHTML=`<div class="card"><p class="muted">Loading…</p></div>`;
  try{const g=await fb.groupInfo(JOIN);
@@ -714,7 +714,9 @@ function renderPicker(){const g=pickState,b=$("setBody");const free=IDS.filter(i
   $("jName").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("jGo").click()}};
   if($("pick"))$("pick").onclick=e=>{const x=e.target.closest("[data-pick]");if(!x)return;if(x.dataset.arm!=="1"){$("pick").querySelectorAll("[data-pick]").forEach(y=>{y.dataset.arm="";y.setAttribute("aria-pressed","false")});x.dataset.arm="1";x.setAttribute("aria-pressed","true");toast(`Tap ${nm(x.dataset.pick)} again to confirm`);return}pickOld(x.dataset.pick)}}
 function signIn(){if(!fb){toast("Still loading, try again in a second");return}fb.signIn()}
-async function redeem(code){if(!fb){toast("Still loading, try again in a second");return}if(redeem.busy)return;redeem.busy=1;ls.set("vn26invite",code);toast("Checking code…");try{await fb.redeem(code);ls.set("vn26invite","");toast("Welcome! You're in 🎉")}catch(err){ls.set("vn26invite","");toast(err.message||"That code didn't work")}finally{redeem.busy=0}}
+async function redeem(code){if(!fb){toast("Still loading, try again in a second");return}if(redeem.busy)return;redeem.busy=1;ls.set("vn26invite",code);toast("Checking code…");try{let g=null;try{g=await fb.groupInfo(code)}catch(e){if(/admin-restricted|operation-not-allowed/.test(e.code||""))throw new Error("Invite codes aren't switched on yet. Ask Zhi Hin.")}
+  if(g){ls.set("vn26invite","");JOIN=code;ls.set("vn26join",code);redeem.busy=0;startJoin();return}
+  await fb.redeem(code);ls.set("vn26invite","");toast("Welcome! You're in 🎉")}catch(err){ls.set("vn26invite","");toast(err.message||"That code didn't work")}finally{redeem.busy=0}}
 {const j=/[?&]join=([A-Za-z0-9]+)/.exec(location.search);if(j){JOIN=j[1].toUpperCase();ls.set("vn26join",JOIN);try{history.replaceState(null,"",location.pathname+"#set")}catch(_){}}}
 {const m=/[?&]invite=([A-Za-z0-9]+)/.exec(location.search);if(m){ls.set("vn26invite",m[1].toUpperCase());try{history.replaceState(null,"",location.pathname+"#set")}catch(_){}}}
 
@@ -734,7 +736,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
   h+=`<div class="card"><h2>People in the trip</h2><p class="small muted" style="margin:-6px 0 0">These names show everywhere. Each person can also change their own.</p>${IDS.map((i,n)=>`<label for="pn-${i}">Person ${n+1}</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="pn-${i}" maxlength="20" value="${esc(nm(i))}" style="text-transform:none;letter-spacing:0;font-weight:500">${i===p?`<span class="badge admin" style="align-self:center">You</span>`:`<button type="button" class="btn" data-prm="${i}" style="background:var(--bg);color:var(--bad);border:1px solid var(--line)">Remove</button>`}</div>`).join("")}
    <label for="pnNew">Add a person</label><div class="join" style="margin-top:0"><input id="pnNew" maxlength="20" placeholder="Name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="addPerson">Add</button></div>
    <button class="go" type="button" id="saveNames">Save names</button><p class="small muted" style="margin:10px 0 0">Friends add themselves when they open the group link.</p></div>`;
-  {const g=GROUPS.find(x=>x.active);const link=g?location.origin+location.pathname+"?join="+g.id:"";
+  {const g=GROUPS.find(x=>x.active&&x.kind!=="code");const link=g?location.origin+location.pathname+"?join="+g.id:"";
   h+=`<div class="card"><h2>Group invite link</h2><p class="small muted" style="margin:-6px 0 0">One link for everyone. Each friend opens it and types their name, and they’re added to the trip. One login per person.</p>
    ${g?`<p style="margin:12px 0 4px;overflow-wrap:anywhere"><b>${esc(link)}</b></p><div class="mrow"><button class="btn map" type="button" data-copy="${esc(link)}">Copy link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Join our Vietnam trip page, open this and pick your name: "+link)}" target="_blank" rel="noopener">Send on WhatsApp</a></div>
    <div class="sub small muted" style="margin-top:8px">New people get: ${PERMS.filter(([k])=>g.perms&&g.perms[k]).map(([,l])=>l).join(", ")||"view only"}</div>
@@ -742,7 +744,18 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
    :`<p class="small muted">No active link. Choose what new people can do, then create it.</p>`}
    <div class="perms" id="grpPerms" style="margin-top:10px">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!((g&&g.perms)||DEF_PERMS)[k]}">${l}</button>`).join("")}</div>
    ${g?"":`<button class="go" type="button" id="grpMk">Create group link</button>`}
-   <h3 style="margin:18px 0 4px;font-size:15px">Names taken</h3>${IDS.map(i=>`<div class="mrow" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span>${esc(nm(i))}</span>${CLAIMS[i]?`<span><span class="badge">taken</span>${CLAIMS[i]===me.uid?"":` <button class="lnk bad" type="button" data-free="${i}">Free up</button>`}</span>`:`<span class="small muted">free</span>`}</div>`).join("")}
+   </div>`;
+  const tc=GROUPS.find(x=>x.active&&x.kind==="code"&&(!x.until||x.until>Date.now()));
+  h+=`<div class="card"><h2>Trip code</h2><p class="small muted" style="margin:-6px 0 0">Pick your own code. Friends type it on the welcome page, then type their name. Open it for a set time or until you close it.</p>
+   ${tc?`<div class="rate" style="margin-top:12px"><b style="font-size:22px;letter-spacing:.08em">${esc(tc.id)}</b><span class="badge" style="background:#dff3e8;color:#17663f">Open</span></div>
+    <p class="small muted" style="margin:4px 0 0">${tc.until?`Closes ${esc(new Date(tc.until).toLocaleString([], {weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}`:"Open until you close it"} · New people get: ${PERMS.filter(([k])=>tc.perms&&tc.perms[k]).map(([,l])=>l).join(", ")||"view only"}</p>
+    <div class="mrow" style="margin-top:10px"><button class="btn map" type="button" data-copy="${esc(tc.id)}">Copy code</button><button class="btn" type="button" id="tcOff" style="color:var(--bad)">Close now</button></div>`
+   :`<p class="small muted" style="margin-top:10px">${GROUPS.some(x=>x.kind==="code")?"Your code is closed. Open it again or set a new one.":"No code yet."}</p>`}
+   <label for="tcIn">${tc?"Change code":"Code"}</label><input id="tcIn" maxlength="20" placeholder="e.g. VIETNAM26" autocomplete="off" value="${esc(tc?tc.id:(GROUPS.filter(x=>x.kind==="code").sort((a,b)=>b.ts-a.ts)[0]||{}).id||"")}" style="text-transform:uppercase;letter-spacing:.06em">
+   <label for="tcDur">Keep it open for</label><select id="tcDur"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24" selected>1 day</option><option value="72">3 days</option><option value="168">7 days</option><option value="0">Until I close it</option></select>
+   <div class="perms" id="tcPerms" style="margin-top:10px">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!((tc&&tc.perms)||DEF_PERMS)[k]}">${l}</button>`).join("")}</div>
+   <button class="go" type="button" id="tcGo">${tc?"Save and keep open":"Open code"}</button>
+   </div><div class="card"><h2>Names taken</h2>${IDS.map(i=>`<div class="mrow" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span>${esc(nm(i))}</span>${CLAIMS[i]?`<span><span class="badge">taken</span>${CLAIMS[i]===me.uid?"":` <button class="lnk bad" type="button" data-free="${i}">Free up</button>`}</span>`:`<span class="small muted">free</span>`}</div>`).join("")}
    <p class="small muted">Free up a name when someone changes phone or picked the wrong name. They open the link again and pick it.</p></div>`;}
   h+=`<div class="card"><h2>Single invite codes</h2><p class="small muted" style="margin:-6px 0 0">Optional: a one-time code for one specific person.</p>
    <label for="invPid">Code for</label><select id="invPid">${IDS.map(i=>`<option value="${i}" ${i===invPidSel?"selected":""}>${esc(nm(i))}</option>`).join("")}</select>
@@ -760,7 +773,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
    <div class="perms" data-mperms="${esc(x.id)}">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!(x.perms&&x.perms[k])}">${l}</button>`).join("")}</div>
    <div class="mrow"><button class="btn map" type="button" data-msave="${esc(x.id)}">Save</button>${self?"":`<button class="btn" type="button" data-mdelm="${esc(x.id)}">Remove</button>`}</div>`}</div></div>`}).join("")}</div>`;
  }
- h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v8</p>`;b.innerHTML=h;
+ h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v9</p>`;b.innerHTML=h;
  $("outBtn").onclick=()=>fb.signOut();
  const arm=(el,label,go)=>{if(!el)return;el.onclick=()=>{if(el.dataset.arm!=="1"){el.dataset.arm="1";el.textContent=label;setTimeout(()=>{if(el.isConnected){el.dataset.arm="";renderSet()}},5000);return}el.disabled=true;go()}};
  arm($("cuPlan"),"Tap again: replace all 6 days",()=>fb.replacePlan().then(()=>{toast("New itinerary loaded ✓");renderSet()},fail));
@@ -782,11 +795,16 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
  $("invPid").onchange=e=>invPidSel=e.target.value;
  const mkG=()=>{const code=Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]).join("");fb.mkGroup(code,readPerms($("grpPerms"))).then(()=>toast("Group link ready ✓"),fail)};
  if($("grpMk"))$("grpMk").onclick=mkG;
+ if($("tcPerms"))$("tcPerms").onclick=e=>{const x=e.target.closest(".perm");if(x)x.setAttribute("aria-pressed",x.getAttribute("aria-pressed")!=="true")};
+ if($("tcGo"))$("tcGo").onclick=()=>{const c=$("tcIn").value.trim().toUpperCase();if(!/^[A-Z0-9]{4,20}$/.test(c)){toast("Use 4–20 letters or numbers, no spaces");$("tcIn").focus();return}
+  if(GROUPS.some(x=>x.id===c&&x.kind!=="code")||INVITES.some(x=>x.id===c)){toast("That code is already used for something else. Pick another.");return}
+  const h=+$("tcDur").value;fb.mkCode(c,readPerms($("tcPerms")),h?Date.now()+h*3600e3:null).then(()=>toast("Code "+c+" is open ✓"),fail)};
+ if($("tcOff"))$("tcOff").onclick=e=>{if(e.target.dataset.arm!=="1"){e.target.dataset.arm="1";e.target.textContent="Tap again to close";return}const g=GROUPS.find(x=>x.active&&x.kind==="code");fb.offGroup(g.id).then(()=>toast("Code closed"),fail)};
  if($("grpNew"))$("grpNew").onclick=e=>{if(e.target.dataset.arm!=="1"){e.target.dataset.arm="1";e.target.textContent="Tap again: old link stops working";return}mkG()};
  if($("grpOff"))$("grpOff").onclick=e=>{if(e.target.dataset.arm!=="1"){e.target.dataset.arm="1";e.target.textContent="Tap again to turn off";return}const g=GROUPS.find(x=>x.active);fb.offGroup(g.id).then(()=>toast("Link turned off"),fail)};
  $("mkInv").onclick=()=>{const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]).join("");fb.mkInvite(code,{pid:$("invPid").value,perms:readPerms($("invPerms")),usedBy:null,ts:Date.now()}).then(()=>toast("Code "+code+" created"),fail)};
  b.onclick=e=>{const t=e.target;
-  const c=t.closest("[data-copy]");if(c){navigator.clipboard.writeText(c.dataset.copy).then(()=>toast("Link copied"),()=>toast(c.dataset.copy))}
+  const c=t.closest("[data-copy]");if(c){navigator.clipboard.writeText(c.dataset.copy).then(()=>toast("Copied ✓"),()=>toast(c.dataset.copy))}
   const fr=t.closest("[data-free]");if(fr){if(fr.dataset.arm!=="1"){fr.dataset.arm="1";fr.textContent="Tap again";return}fb.freeName(fr.dataset.free).then(()=>toast("Name freed up"),fail)}
   const d=t.closest("[data-invdel]");if(d)fb.delInvite(d.dataset.invdel).catch(fail);
   const ap=t.closest("[data-approve]");if(ap){const r=REQS.find(x=>x.id===ap.dataset.approve);fb.approve(r,b.querySelector(`[data-rpid="${r.id}"]`).value).then(()=>toast("Approved ✓"),fail)}
@@ -819,11 +837,11 @@ function renderMe(){const b=$("meBtn");if(authState==="loading"&&!me){b.innerHTM
  $("planNote").hidden=!msg;if(msg){$("planNoteTx").innerHTML="";const s=document.createElement("span");s.textContent=msg+" ";$("planNoteTx").append(s);
   if(authState!=="loading"&&memberState!=="checking"){const a=document.createElement("button");a.className="lnk";a.type="button";a.textContent="Settings";a.onclick=()=>show("set");$("planNoteTx").append(a)}}}
 let memberState="";
-let locked=null;
+let locked=null;const startView=location.hash.slice(1);
 function applyLock(){if(M)ls.set("vn26wasMember",1);else if(authState==="ready"&&memberState!=="checking"&&!restoring)ls.set("vn26wasMember",0);
  const waiting=authState==="loading"||memberState==="checking"||restoring;const L=!M&&!(waiting&&ls.get("vn26wasMember",0));
  if(L===locked)return L;const was=locked;locked=L;document.body.classList.toggle("locked",L);$("setH").textContent=L?"Welcome 👋":"Settings";
- if(L)show("set");else if(was)show("plan");return L}
+ if(L)show("set");else if(was)show(["mem","money","set"].includes(startView)?startView:"plan");return L}
 function refreshAll(){renderMe();renderPlan();if(applyLock()&&!$("v-set").hidden){renderSet();return}const v=["plan","mem","money","set"].find(k=>!$("v-"+k).hidden);show(v)}
 
 /* ================= first paint ================= */
@@ -846,11 +864,11 @@ applyLock();if(!locked)show(["mem","money","set"].includes(location.hash.slice(1
    async redeem(code){
     if(!auth.currentUser){try{await U.signInAnonymously(auth)}catch(e){throw new Error(/admin-restricted|operation-not-allowed/.test(e.code||"")?"Invite codes aren't switched on yet. Ask Zhi Hin.":e.message)}}
     const u=auth.currentUser;const snap=await F.getDoc(D("invites",code));
-    if(!snap.exists())throw new Error("That code doesn't exist. Check it with Zhi Hin.");const v=snap.data();
+    if(!snap.exists())throw new Error("That code doesn't exist or is closed. Check with Zhi Hin.");const v=snap.data();
     if(v.usedBy&&v.usedBy!==u.uid)throw new Error("That code was already used. Ask Zhi Hin for a new one.");
     const cl=await F.getDoc(D("claims",v.pid));const b=F.writeBatch(db);b.update(D("invites",code),{usedBy:u.uid});if(!cl.exists())b.set(D("claims",v.pid),{uid:u.uid});
     b.set(D("members",u.uid),{role:"member",pid:v.pid,perms:v.perms,invite:code,name:u.displayName||"",email:u.email||"",photo:u.photoURL||"",joined:Date.now()});await b.commit()},
-   async groupInfo(code){if(!auth.currentUser)await U.signInAnonymously(auth);const g=await F.getDoc(D("groupInvites",code));if(!g.exists()||!g.data().active)return null;
+   async groupInfo(code){if(!auth.currentUser)await U.signInAnonymously(auth);const g=await F.getDoc(D("groupInvites",code));if(!g.exists()||!g.data().active||(g.data().until&&g.data().until<=Date.now()))return null;
     const [cl,st]=await Promise.all([F.getDocs(C("claims")),F.getDoc(D("trip","settings"))]);const sv=st.exists()?st.data():{};
     return {perms:g.data().perms,taken:new Set(cl.docs.map(d=>d.id)),people:Array.isArray(sv.people)&&sv.people.length?sv.people:null,names:sv.names||null}},
    async joinGroup(code,pid,perms){const u=auth.currentUser;const b=F.writeBatch(db);b.set(D("claims",pid),{uid:u.uid});
@@ -870,7 +888,8 @@ applyLock();if(!locked)show(["mem","money","set"].includes(location.hash.slice(1
     if(!pid)pid=ppl.find(i=>/zhi\s*hin/i.test((sv.names||{})[i]||""))||ppl[0]||"p1";
     const b=F.writeBatch(db);b.set(D("trip","admin"),{uid:u.uid});b.set(D("members",u.uid),{role:"admin",pid,perms:{},...profile(),joined:Date.now()});b.set(D("claims",pid),{uid:u.uid});
     if(old&&old!==u.uid)b.delete(D("members",old));await b.commit()},
-   mkGroup:async(code,perms)=>{const b=F.writeBatch(db);GROUPS.filter(g=>g.active).forEach(g=>b.update(D("groupInvites",g.id),{active:false}));b.set(D("groupInvites",code),{active:true,perms,ts:Date.now()});await b.commit()},
+   mkGroup:async(code,perms)=>{const b=F.writeBatch(db);GROUPS.filter(g=>g.active&&g.kind!=="code").forEach(g=>b.update(D("groupInvites",g.id),{active:false}));b.set(D("groupInvites",code),{active:true,perms,ts:Date.now()});await b.commit()},
+   mkCode:async(code,perms,until)=>{const b=F.writeBatch(db);GROUPS.filter(g=>g.active&&g.kind==="code"&&g.id!==code).forEach(g=>b.update(D("groupInvites",g.id),{active:false}));b.set(D("groupInvites",code),{active:true,kind:"code",perms,until,ts:Date.now()});await b.commit()},
    offGroup:id=>F.updateDoc(D("groupInvites",id),{active:false}),
    freeName:async pid=>{const b=F.writeBatch(db);b.delete(D("claims",pid));MEMBERS.filter(m=>m.pid===pid&&m.role!=="admin").forEach(m=>b.delete(D("members",m.id)));await b.commit()},
    ensureClaims:()=>{MEMBERS.forEach(m=>{if(m.pid&&!CLAIMS[m.pid])F.setDoc(D("claims",m.pid),{uid:m.id}).catch(()=>{})})},
