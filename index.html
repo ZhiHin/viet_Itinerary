@@ -701,7 +701,7 @@ async function startJoin(){if(!fb){toast("Still loading, try again in a second")
 let pickState=null;
 function renderPicker(){const g=pickState,b=$("setBody");const free=IDS.filter(i=>!g.taken.has(i));
   b.innerHTML=`<div class="card"><h2>Welcome to our Vietnam trip 🇻🇳</h2><p class="muted" style="margin-top:0">Type your name and tap Join. That’s it.</p>
-   <label for="jName">Your name</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="jName" maxlength="20" placeholder="e.g. Peiqi" autocomplete="given-name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="jGo">Join</button></div>
+   <label for="jName">Your name</label><div class="join" style="margin-top:0;grid-template-columns:minmax(0,1fr) auto"><input id="jName" maxlength="20" placeholder="Your name" autocomplete="given-name" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="jGo">Join</button></div>
    ${free.length?`<p class="small muted" style="margin:16px 0 6px">Zhi Hin already added you? Tap your name instead:</p><div class="opts" id="pick">${free.map(i=>`<button type="button" class="opt" data-pick="${i}">${esc(nm(i))}</button>`).join("")}</div>`:""}
    <p class="small muted" style="margin-top:14px">Joined before on another phone? Ask Zhi Hin to free up your name, then open the link again.</p></div>`;
   const done=pid=>{JOIN="";ls.set("vn26join","");pickState=null;toast(`Welcome, ${nm(pid)}! 🎉`);renderSet()};
