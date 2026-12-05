@@ -725,7 +725,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
  if(!me||!M){b.innerHTML=gateHTML("join the trip")+(me&&adminUid===null&&me.email?`<div class="card"><h2>Set up as admin</h2><p class="muted">Nobody runs this trip yet. If you're Zhi Hin, claim it now and pick which person you are.</p><label for="adPid">I am</label><select id="adPid">${IDS.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("")}</select><button class="go" type="button" id="claim">Make me the admin</button></div>`:"")+(me?"":adminLogin());
   bindGate(b);if($("claim"))$("claim").onclick=()=>fb.claimAdmin($("adPid").value).then(()=>toast("You're the admin ✓"),fail);if($("outBtn"))$("outBtn").onclick=()=>fb.signOut();return}
  const p=myPid(),A=isAdmin();
- let h=`<div class="card"><div class="who">${avatar(me.photoURL,nm(p))}<div><b>${esc(me.displayName||nm(p))}${A?'<span class="badge admin">Admin</span>':""}</b><span>${esc(me.email||"Joined with an invite code")}</span></div></div>
+ let h=`<div class="card"><div class="who">${avatar(me.photoURL,nm(p))}<div><b>${esc(nm(p))}${A?'<span class="badge admin">Admin</span>':""}</b><span>${esc(me.email||"Joined with an invite code")}</span></div></div>
   <label for="myName">My name in the trip</label><div class="join" style="margin-top:0"><input id="myName" maxlength="20" value="${esc(nm(p))}" style="text-transform:none;letter-spacing:0;font-weight:500"><button type="button" id="saveMyName">Save</button></div>
   <label>Show amounts in</label><div class="seg" id="curSeg2"><button type="button" data-cur="MYR" aria-pressed="${CUR==="MYR"}">RM Ringgit</button><button type="button" data-cur="VND" aria-pressed="${CUR==="VND"}">₫ Dong</button></div>
   <p style="margin:16px 0 0"><button class="lnk bad" type="button" id="outBtn">Sign out</button>${me.isAnonymous?' <span class="small muted">(you will need a new invite code to come back)</span>':""}</p></div>`;
@@ -768,18 +768,18 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
    ${mm?`<p class="small muted" style="margin:8px 0 0">${mm} memor${mm>1?"ies are":"y is"} posted. Only the person who posted one can delete it.</p>`:""}</div>`}
   h+=`<div class="card"><h2>Plan history</h2><p class="small muted" style="margin:-6px 0 6px">Every change to the plan, newest first. Only you can see this.</p>${HIST.length?HIST.map(x=>{const dd=DEF_DAYS.find(z=>z.d===x.day);return `<div class="hist"><div><b>${esc(x.name||"Someone")}</b> ${esc(x.what)}</div><span>${esc(dd?dd.w+" "+dd.d+" Dec":x.day==="all"?"All days":"")} · ${esc(when(x.ts))}</span></div>`}).join(""):`<p class="small muted">No changes yet.</p>`}</div>`;
   if(REQS.length)h+=`<div class="card"><h2>Waiting for approval</h2>${REQS.map(r=>`<div class="mem">${avatar(r.photo,r.name)}<div><b>${esc(r.name||"Someone")}</b><div class="sub">${esc(r.email||"")}</div><div class="mrow"><select data-rpid="${esc(r.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("")}</select><button class="btn map" type="button" data-approve="${esc(r.id)}">Approve</button><button class="btn" type="button" data-reject="${esc(r.id)}">Dismiss</button></div></div></div>`).join("")}</div>`;
-  h+=`<div class="card"><h2>Members and permissions</h2>${MEMBERS.map(x=>{const self=x.id===me.uid;return `<div class="mem">${avatar(x.photo,x.name)}<div><b>${esc(x.name||nm(x.pid))}${x.role==="admin"?'<span class="badge admin">Admin</span>':""}</b><div class="sub">${esc(x.email||"Invite code")} · is <b>${esc(nm(x.pid))}</b></div>
+  h+=`<div class="card"><h2>Members and permissions</h2>${MEMBERS.map(x=>{const self=x.id===me.uid;return `<div class="mem">${avatar(x.photo,nm(x.pid))}<div><b>${esc(nm(x.pid))}${x.role==="admin"?'<span class="badge admin">Admin</span>':""}</b><div class="sub">${esc(x.email||"Invite code")} · is <b>${esc(nm(x.pid))}</b></div>
    ${x.role==="admin"?`<div class="perms">${PERMS.map(([k,l])=>`<button type="button" class="perm" aria-pressed="true" disabled style="opacity:1">${l}</button>`).join("")}</div><div class="sub" style="margin-top:6px">Admin: always has every permission, plus Settings, invites and plan history.</div>`:`<div class="mrow"><select data-mpid="${esc(x.id)}" aria-label="Which person">${IDS.map(i=>`<option value="${i}" ${i===x.pid?"selected":""}>${esc(nm(i))}</option>`).join("")}</select></div>
    <div class="perms" data-mperms="${esc(x.id)}">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!(x.perms&&x.perms[k])}">${l}</button>`).join("")}</div>
    <div class="mrow"><button class="btn map" type="button" data-msave="${esc(x.id)}">Save</button>${self?"":`<button class="btn" type="button" data-mdelm="${esc(x.id)}">Remove</button>`}</div>`}</div></div>`}).join("")}</div>`;
  }
- h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v9</p>`;b.innerHTML=h;
+ h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v10</p>`;b.innerHTML=h;
  $("outBtn").onclick=()=>fb.signOut();
  const arm=(el,label,go)=>{if(!el)return;el.onclick=()=>{if(el.dataset.arm!=="1"){el.dataset.arm="1";el.textContent=label;setTimeout(()=>{if(el.isConnected){el.dataset.arm="";renderSet()}},5000);return}el.disabled=true;go()}};
  arm($("cuPlan"),"Tap again: replace all 6 days",()=>fb.replacePlan().then(()=>{toast("New itinerary loaded ✓");renderSet()},fail));
  arm($("cuExp"),"Tap again to delete them all",()=>{const ids=EX.map(e=>e.id);fb.delAllExp(ids).then(()=>toast(ids.length+" expenses deleted ✓"),fail)});
  $("curSeg2").onclick=e=>{const x=e.target.closest("[data-cur]");if(x){setCur(x.dataset.cur);renderSet()}};
- $("saveMyName").onclick=()=>{const v=$("myName").value.trim();if(!v)return;S.names[p]=v;renderAllNames();fb.setMyName(p,v).then(()=>toast("Saved ✓"),fail)};
+ $("saveMyName").onclick=()=>{const v=$("myName").value.trim();if(!v)return;S.names[p]=v;document.activeElement.blur();renderAllNames();renderMe();renderPlan(true);fb.setMyName(p,v).then(()=>toast("Saved ✓"),fail)};
  if(!A)return;
  $("saveRate").onclick=()=>{const r=parseFloat($("rateIn").value.replace(/,/g,""));if(!(r>0)){toast("Enter a number");return}S.rate=r;fb.setRate(r).then(()=>{toast("Rate saved ✓");renderSet()},fail)};
  if($("useMkt"))$("useMkt").onclick=()=>{$("rateIn").value=Math.round(MKT.rate)};
@@ -814,7 +814,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
 }
 let invPidSel="p2";
 function safeSet(){const a=document.activeElement;if($("v-set").hidden||(a&&a.closest&&a.closest("#setBody")&&a.matches("input,select")))return;renderSet()}
-function renderAllNames(){renderMoney();if(!$("esheet").open)renderSplit();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#setBody"))return;renderSet()}
+function renderAllNames(){renderMoney();if(!$("esheet").open)renderSplit();const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("#setBody input,#setBody textarea,#setBody select"))return;renderSet()}
 async function loadMarket(){const t=new Date().toDateString();if(MKT&&MKT.day===t)return;
  try{const r=await fetch("https://open.er-api.com/v6/latest/MYR");const j=await r.json();if(j&&j.rates&&j.rates.VND){MKT={rate:j.rates.VND,date:new Date(j.time_last_update_unix*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),day:t};ls.set("vn26mkt",MKT);safeSet()}}catch(_){}}
 
@@ -905,7 +905,7 @@ applyLock();if(!locked)show(["mem","money","set"].includes(location.hash.slice(1
    log:v=>F.setDoc(D("planLog","l"+uid8()),{...v,uid:me.uid,name:myName(),ts:Date.now()}),
    saveExp:x=>{const {id,...r}=x;return F.setDoc(D("expenses",id),r)},
    delExp:id=>F.deleteDoc(D("expenses",id)),
-   setMyName:(pid,v)=>F.updateDoc(D("trip","settings"),{["names."+pid]:v}),
+   setMyName:async(pid,v)=>{await F.updateDoc(D("trip","settings"),{["names."+pid]:v});F.updateDoc(D("members",me.uid),{name:v}).catch(()=>{})},
    setPeople:(p,n)=>F.updateDoc(D("trip","settings"),{people:p,names:n}),
    setRate:r=>F.updateDoc(D("trip","settings"),{rate:r}),
    mkInvite:(code,v)=>F.setDoc(D("invites",code),v),
