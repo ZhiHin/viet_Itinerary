@@ -154,6 +154,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .sc{position:relative}.sc.hasgrip{padding-right:42px}
 .stop.optl .sc{background:#f7f9fc;box-shadow:none;border:1.5px dashed #c6d2e3}.stop.optl .sc h3{color:#3d4f68}
 .tagq{margin-top:8px}.tagq .opt{min-height:36px;padding:6px 12px;font-size:14px}
+body.locked .tabs,body.locked .fab,body.locked .chips,body.locked #meBtn{display:none!important}body.locked main{padding-bottom:40px}
 .tag.ok{background:#dff3e8;color:#17663f}
 .tag.optl{background:#e6eef9;color:#2f5a96}
 .optrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:15px}.optrow input{width:22px;height:22px;margin:0;accent-color:var(--teal)}
@@ -284,7 +285,7 @@ main{padding-bottom:64px}
  <!-- SETTINGS -->
  <section class="view" id="v-set" hidden>
   <div class="wrap">
-   <div class="hrow"><div class="h1">Settings</div></div>
+   <div class="hrow"><div class="h1" id="setH">Settings</div></div>
    <div id="setBody"></div>
   </div>
  </section>
@@ -687,7 +688,7 @@ $("cf").onsubmit=e=>{e.preventDefault();const t=$("cIn").value.trim();if(!t||!vi
 function gateHTML(what){
  if(me&&!M&&!me.isAnonymous)return `<div class="card gate"><h2>This account isn't part of the trip</h2><p class="muted">${esc(me.email||"")} isn't invited. Open the invite link Zhi Hin sent you, or type your code below.</p>${joinHTML()}<p class="small muted" style="margin-top:14px">Are you Zhi Hin? You’re signed in with a different Google account from the one you set up the trip with.</p><button class="go" type="button" data-switch>Use a different Google account</button><p><button class="lnk" type="button" data-out>Sign out</button></p></div>`;
  if(JOIN&&!M)return `<div class="card gate"><h2>Welcome to our Vietnam trip 🇻🇳</h2><p class="muted">Tap below and type your name. That’s it.</p><button class="go" type="button" data-joinstart>Join the trip</button></div>`;
- return `<div class="card gate"><h2>Join to ${esc(what)}</h2><p class="muted">Open the invite link Zhi Hin sent you, or type your invite code.</p>${joinHTML()}
+ return `<div class="card gate"><h2>${what==="join the trip"?"Our Vietnam trip 🇻🇳":"Join to "+esc(what)}</h2><p class="muted">${what==="join the trip"?"This page is just for our group. Open the invite link Zhi Hin sent you, or type your invite code.":"Open the invite link Zhi Hin sent you, or type your invite code."}</p>${joinHTML()}
  <p class="small muted" style="margin-top:14px">Lost access after changing phone or clearing your browser? Ask Zhi Hin for a new code. Your expenses stay safe.</p></div>`}
 const adminLogin=()=>`<p class="small muted" style="text-align:center;margin-top:28px"><button class="lnk" type="button" data-signin style="font-size:13px">Trip admin sign-in</button></p>`;
 const joinHTML=()=>`<form class="join" data-join><input name="code" maxlength="10" placeholder="CODE" autocomplete="off" value="${esc(ls.get("vn26invite","")||"")}" aria-label="Invite code"><button>Join</button></form>`;
@@ -759,7 +760,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
    <div class="perms" data-mperms="${esc(x.id)}">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!(x.perms&&x.perms[k])}">${l}</button>`).join("")}</div>
    <div class="mrow"><button class="btn map" type="button" data-msave="${esc(x.id)}">Save</button>${self?"":`<button class="btn" type="button" data-mdelm="${esc(x.id)}">Remove</button>`}</div>`}</div></div>`}).join("")}</div>`;
  }
- h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v7</p>`;b.innerHTML=h;
+ h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v8</p>`;b.innerHTML=h;
  $("outBtn").onclick=()=>fb.signOut();
  const arm=(el,label,go)=>{if(!el)return;el.onclick=()=>{if(el.dataset.arm!=="1"){el.dataset.arm="1";el.textContent=label;setTimeout(()=>{if(el.isConnected){el.dataset.arm="";renderSet()}},5000);return}el.disabled=true;go()}};
  arm($("cuPlan"),"Tap again: replace all 6 days",()=>fb.replacePlan().then(()=>{toast("New itinerary loaded ✓");renderSet()},fail));
@@ -818,11 +819,16 @@ function renderMe(){const b=$("meBtn");if(authState==="loading"&&!me){b.innerHTM
  $("planNote").hidden=!msg;if(msg){$("planNoteTx").innerHTML="";const s=document.createElement("span");s.textContent=msg+" ";$("planNoteTx").append(s);
   if(authState!=="loading"&&memberState!=="checking"){const a=document.createElement("button");a.className="lnk";a.type="button";a.textContent="Settings";a.onclick=()=>show("set");$("planNoteTx").append(a)}}}
 let memberState="";
-function refreshAll(){renderMe();renderPlan();const v=["plan","mem","money","set"].find(k=>!$("v-"+k).hidden);show(v)}
+let locked=null;
+function applyLock(){if(M)ls.set("vn26wasMember",1);else if(authState==="ready"&&memberState!=="checking"&&!restoring)ls.set("vn26wasMember",0);
+ const waiting=authState==="loading"||memberState==="checking"||restoring;const L=!M&&!(waiting&&ls.get("vn26wasMember",0));
+ if(L===locked)return L;const was=locked;locked=L;document.body.classList.toggle("locked",L);$("setH").textContent=L?"Welcome 👋":"Settings";
+ if(L)show("set");else if(was)show("plan");return L}
+function refreshAll(){renderMe();renderPlan();if(applyLock()&&!$("v-set").hidden){renderSet();return}const v=["plan","mem","money","set"].find(k=>!$("v-"+k).hidden);show(v)}
 
 /* ================= first paint ================= */
 renderPlan(true);renderMe();
-show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(1):((ls.get("vn26invite","")||JOIN)?"set":"plan"));
+applyLock();if(!locked)show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(1):((ls.get("vn26invite","")||JOIN)?"set":"plan"));
 
 /* ================= firebase (loaded after first paint) ================= */
 (async()=>{
