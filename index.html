@@ -155,6 +155,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .stop.optl .sc{background:#f7f9fc;box-shadow:none;border:1.5px dashed #c6d2e3}.stop.optl .sc h3{color:#3d4f68}
 .tagq{margin-top:8px}.tagq .opt{min-height:36px;padding:6px 12px;font-size:14px}
 body.locked .tabs,body.locked .fab,body.locked .chips,body.locked #meBtn{display:none!important}body.locked main{padding-bottom:40px}
+.net{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;letter-spacing:0;padding:3px 9px;border-radius:99px;background:#fff3cd;color:#7a5a00;vertical-align:middle}.net.ok{background:#dff3e8;color:#17663f}
 .tag.ok{background:#dff3e8;color:#17663f}
 .tag.optl{background:#e6eef9;color:#2f5a96}
 .optrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:15px}.optrow input{width:22px;height:22px;margin:0;accent-color:var(--teal)}
@@ -230,7 +231,7 @@ main{padding-bottom:64px}
 </head>
 <body>
 <header class="hero" id="hero">
- <div class="top"><span class="brand">VN · 2026</span><button class="me" id="meBtn" type="button"><span class="av">G</span><span>Sign in</span></button></div>
+ <div class="top"><span class="brand">VN · 2026 <span class="net" id="net" hidden></span></span><button class="me" id="meBtn" type="button"><span class="av">G</span><span>Sign in</span></button></div>
  <div class="wrap">
   <h1>Our Vietnam trip</h1>
   <p>Da Nang · Hoi An · Ho Chi Minh City</p>
@@ -773,7 +774,7 @@ function renderSet(){const b=$("setBody");if(!M&&JOIN&&pickState){renderPicker()
    <div class="perms" data-mperms="${esc(x.id)}">${PERMS.map(([k,l])=>`<button type="button" class="perm" data-p="${k}" aria-pressed="${!!(x.perms&&x.perms[k])}">${l}</button>`).join("")}</div>
    <div class="mrow"><button class="btn map" type="button" data-msave="${esc(x.id)}">Save</button>${self?"":`<button class="btn" type="button" data-mdelm="${esc(x.id)}">Remove</button>`}</div>`}</div></div>`}).join("")}</div>`;
  }
- h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v10</p>`;b.innerHTML=h;
+ h+=`<p class="small muted" style="text-align:center;margin:8px 0 0">Site version 6 Dec · v11</p>`;b.innerHTML=h;
  $("outBtn").onclick=()=>fb.signOut();
  const arm=(el,label,go)=>{if(!el)return;el.onclick=()=>{if(el.dataset.arm!=="1"){el.dataset.arm="1";el.textContent=label;setTimeout(()=>{if(el.isConnected){el.dataset.arm="";renderSet()}},5000);return}el.disabled=true;go()}};
  arm($("cuPlan"),"Tap again: replace all 6 days",()=>fb.replacePlan().then(()=>{toast("New itinerary loaded ✓");renderSet()},fail));
@@ -837,6 +838,10 @@ function renderMe(){const b=$("meBtn");if(authState==="loading"&&!me){b.innerHTM
  $("planNote").hidden=!msg;if(msg){$("planNoteTx").innerHTML="";const s=document.createElement("span");s.textContent=msg+" ";$("planNoteTx").append(s);
   if(authState!=="loading"&&memberState!=="checking"){const a=document.createElement("button");a.className="lnk";a.type="button";a.textContent="Settings";a.onclick=()=>show("set");$("planNoteTx").append(a)}}}
 let memberState="";
+function netState(){const n=$("net");if(!navigator.onLine){n.hidden=false;n.className="net";n.textContent="Offline · changes sync later"}else if(!n.hidden&&n.className==="net"){n.className="net ok";n.textContent="Back online · syncing…";
+  const done=()=>{n.textContent="Synced ✓";setTimeout(()=>{if(navigator.onLine)n.hidden=true},2500)};if(fb&&fb.waitSync)fb.waitSync().then(done,done);else done()}}
+addEventListener("online",netState);addEventListener("offline",netState);
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 let locked=null;const startView=location.hash.slice(1);
 function applyLock(){if(M)ls.set("vn26wasMember",1);else if(authState==="ready"&&memberState!=="checking"&&!restoring)ls.set("vn26wasMember",0);
  const waiting=authState==="loading"||memberState==="checking"||restoring;const L=!M&&!(waiting&&ls.get("vn26wasMember",0));
@@ -846,7 +851,7 @@ function refreshAll(){renderMe();renderPlan();if(applyLock()&&!$("v-set").hidden
 
 /* ================= first paint ================= */
 renderPlan(true);renderMe();
-applyLock();if(!locked)show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(1):((ls.get("vn26invite","")||JOIN)?"set":"plan"));
+netState();applyLock();if(!locked)show(["mem","money","set"].includes(location.hash.slice(1))?location.hash.slice(1):((ls.get("vn26invite","")||JOIN)?"set":"plan"));
 
 /* ================= firebase (loaded after first paint) ================= */
 (async()=>{
@@ -898,10 +903,12 @@ applyLock();if(!locked)show(["mem","money","set"].includes(location.hash.slice(1
    replacePlan:async()=>{const b=F.writeBatch(db);const t=Date.now();DEF_DAYS.forEach(d=>b.set(D("plan",d.d),Object.assign(JSON.parse(JSON.stringify(d)),{lastBy:myName(),lastUid:me.uid,lastAt:t,lastWhat:"loaded the new itinerary"})));await b.commit();
      await F.setDoc(D("planLog","l"+uid8()),{day:"all",what:"replaced the whole plan with the new itinerary",uid:me.uid,name:myName(),ts:t}).catch(()=>{})},
    delAllExp:async ids=>{for(let i=0;i<ids.length;i+=400){const b=F.writeBatch(db);ids.slice(i,i+400).forEach(id=>b.delete(D("expenses",id)));await b.commit()}},
-   updateDay:(d,fn)=>F.runTransaction(db,async tx=>{const ref=D("plan",d);const s=await tx.get(ref);const day=s.exists()?s.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));fn(day);tx.set(ref,day)}),
-   moveStop:(from,to,id,idx,stampv)=>F.runTransaction(db,async tx=>{const ra=D("plan",from),rb=D("plan",to);const sa=await tx.get(ra),sb=from===to?sa:await tx.get(rb);
+   writeDays:ds=>{[...new Set(ds)].forEach(d=>{const day=dayOf(d);if(day)F.setDoc(D("plan",d),JSON.parse(JSON.stringify(day))).catch(()=>{})});},
+   waitSync:()=>F.waitForPendingWrites?F.waitForPendingWrites(db):Promise.resolve(),
+   updateDay:(d,fn)=>!navigator.onLine?(fb.writeDays([d]),Promise.resolve()):F.runTransaction(db,async tx=>{const ref=D("plan",d);const s=await tx.get(ref);const day=s.exists()?s.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));fn(day);tx.set(ref,day)}).catch(err=>{if(/unavailable|deadline|failed-precondition/.test(err.code||"")){fb.writeDays([d]);return}throw err}),
+   moveStop:(from,to,id,idx,stampv)=>!navigator.onLine?(fb.writeDays([from,to]),Promise.resolve()):F.runTransaction(db,async tx=>{const ra=D("plan",from),rb=D("plan",to);const sa=await tx.get(ra),sb=from===to?sa:await tx.get(rb);
      const get=(s,d)=>s.exists()?s.data():JSON.parse(JSON.stringify(DEF_DAYS.find(x=>x.d===d)));const a=get(sa,from),b=from===to?a:get(sb,to);
-     const i=a.stops.findIndex(s=>s.id===id);if(i<0)return;const [s]=a.stops.splice(i,1);b.stops.splice(Math.min(idx,b.stops.length),0,s);Object.assign(a,stampv);Object.assign(b,stampv);tx.set(ra,a);if(from!==to)tx.set(rb,b)}),
+     const i=a.stops.findIndex(s=>s.id===id);if(i<0)return;const [s]=a.stops.splice(i,1);b.stops.splice(Math.min(idx,b.stops.length),0,s);Object.assign(a,stampv);Object.assign(b,stampv);tx.set(ra,a);if(from!==to)tx.set(rb,b)}).catch(err=>{if(/unavailable|deadline|failed-precondition/.test(err.code||"")){fb.writeDays([from,to]);return}throw err}),
    log:v=>F.setDoc(D("planLog","l"+uid8()),{...v,uid:me.uid,name:myName(),ts:Date.now()}),
    saveExp:x=>{const {id,...r}=x;return F.setDoc(D("expenses",id),r)},
    delExp:id=>F.deleteDoc(D("expenses",id)),
